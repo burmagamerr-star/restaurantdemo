@@ -64,9 +64,8 @@
             <!-- Telegram Quick Trigger Bar -->
             <div class="mb-6 p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap justify-between items-center gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-sky-900 text-sm">
-                    <span>📲 <strong>Telegram Report (rdemo66):</strong></span>
-                    <input type="text" id="tg-chat-id-input" placeholder="Chat ID (ဥပမာ -100...)" class="border border-sky-300 bg-white rounded px-2.5 py-1 text-xs w-44">
-                    <a href="https://t.me/+h0e4GsCfT7ExM2I1" target="_blank" class="text-xs underline text-sky-700 font-medium">Group Invite Link</a>
+                    <span>📲 <strong>Telegram Report (rdemo66):</strong> Connected to Group (<code>-1005937785982</code>)</span>
+                    <a href="https://t.me/+h0e4GsCfT7ExM2I1" target="_blank" class="text-xs underline text-sky-700 font-medium ml-2">Open Group</a>
                 </div>
                 <button onclick="sendTelegramReport()" id="tg-btn" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
                     Send Today's Report to Telegram
@@ -259,6 +258,7 @@
         const SUPABASE_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
         const TELEGRAM_BOT_TOKEN = '9143279856:AAHz_3J26biMUujV5OLU8MsVFPwfZWIdwR4';
+        const TELEGRAM_CHAT_ID = '-1005937785982';
 
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -270,10 +270,6 @@
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('sale_date').value = today;
         document.getElementById('expense_date').value = today;
-
-        // Restore saved Chat ID if any
-        const savedChatId = localStorage.getItem('rdemo66_tg_chat_id');
-        if (savedChatId) document.getElementById('tg-chat-id-input').value = savedChatId;
 
         // 1. AUTHENTICATION & ROLE PERMISSION
         async function checkAuthSession() {
@@ -402,9 +398,6 @@
 
         // 3. TELEGRAM REPORT SENDER (Edge Function first, fallback to direct Bot API)
         async function sendTelegramReport() {
-            const chatIdInput = document.getElementById('tg-chat-id-input').value.trim();
-            if (chatIdInput) localStorage.setItem('rdemo66_tg_chat_id', chatIdInput);
-
             const btn = document.getElementById('tg-btn');
             btn.disabled = true;
             btn.innerText = 'Telegram သို့ ပေးပို့နေပါသည်...';
@@ -415,25 +408,23 @@
                 });
 
                 if (!fnError) {
-                    alert('✅ Edge Function မှတစ်ဆင့် Telegram သို့ Report ပေးပို့ပြီးပါပြီ!');
+                    alert('✅ Telegram Group (-1005937785982) သို့ Report ပေးပို့ပြီးပါပြီ!');
                     btn.disabled = false;
                     btn.innerText = "Send Today's Report to Telegram";
                     return;
                 }
 
-                // Fallback direct send if Edge Function is not deployed yet
-                if (!chatIdInput) {
-                    throw new Error('Edge Function မရှိသေးပါက Chat ID (ဥပမာ -100...) ကို ထည့်သွင်းပေးပါ။');
-                }
-
+                // Fallback direct send
                 const daySales = cachedSales.filter(s => s.sale_date === today);
                 const dayExpenses = cachedExpenses.filter(e => e.expense_date === today);
 
-                let dineIn = 0, takeaway = 0, delivery = 0, orders = 0;
+                let dineIn = 0, takeaway = 0, delivery = 0, cash = 0, qr = 0, orders = 0;
                 daySales.forEach(s => {
                     dineIn += Number(s.dine_in);
                     takeaway += Number(s.takeaway);
                     delivery += Number(s.delivery);
+                    cash += Number(s.cash_amount);
+                    qr += Number(s.qr_amount);
                     orders += Number(s.order_count);
                 });
                 const totalSales = dineIn + takeaway + delivery;
@@ -445,18 +436,21 @@
                     `   • Dine-in: ${dineIn.toLocaleString()}\n` +
                     `   • Takeaway: ${takeaway.toLocaleString()}\n` +
                     `   • Delivery: ${delivery.toLocaleString()}\n\n` +
+                    `💳 *ငွေဝင်လမ်းကြောင်း:*\n` +
+                    `   • ငွေသား (Cash): ${cash.toLocaleString()}\n` +
+                    `   • ဘဏ်လွှဲ/QR: ${qr.toLocaleString()}\n\n` +
                     `💸 *စုစုပေါင်းအသုံးစရိတ်:* ${totalExpenses.toLocaleString()}\n` +
                     `📈 *ယနေ့ အသားတင်ကျန်ငွေ:* *${netProfit.toLocaleString()}*`;
 
                 const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatIdInput, text, parse_mode: 'Markdown' })
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'Markdown' })
                 });
                 const result = await res.json();
                 if (!result.ok) throw new Error(result.description);
 
-                alert('✅ Telegram Group/Channel သို့ Report ပေးပို့ပြီးပါပြီ!');
+                alert('✅ Telegram Group (-1005937785982) သို့ Report ပေးပို့ပြီးပါပြီ!');
             } catch (err) {
                 alert('❌ Telegram ပို့ရာတွင် အမှားရှိနေပါသည်: ' + err.message);
             } finally {
