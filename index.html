@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Accounting & P&L System</title>
+    <title>Restaurant Finance & Operations Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -14,234 +14,335 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-    <!-- Top Navigation -->
-    <nav class="bg-slate-900 text-white px-6 py-4 flex flex-wrap justify-between items-center shadow-md sticky top-0 z-50 gap-2">
-        <div class="flex items-center space-x-3">
-            <span class="bg-emerald-500 text-slate-900 font-bold px-2.5 py-1 rounded text-sm">POS & ACC</span>
-            <h1 class="text-lg font-bold tracking-wide">Restaurant Finance Hub</h1>
-        </div>
-        <div class="flex space-x-2 text-sm">
-            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn bg-emerald-600 px-3 py-1.5 rounded font-medium">Dashboard</button>
-            <button onclick="switchTab('entry')" id="btn-entry" class="tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">စာရင်းသွင်းရန်</button>
-            <button onclick="switchTab('pnl')" id="btn-pnl" class="tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">P&L Report</button>
-            <button onclick="switchTab('inventory')" id="btn-inventory" class="tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">Inventory</button>
-        </div>
-    </nav>
-
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto p-6">
-
-        <!-- Connection Status Banner -->
-        <div id="status-banner" class="mb-6 p-3 rounded-lg bg-blue-50 text-blue-800 text-sm flex justify-between items-center border border-blue-200">
-            <span id="status-text">🔄 Supabase Database သို့ ချိတ်ဆက်နေပါသည်...</span>
-            <button onclick="loadAllData()" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1 rounded text-xs font-medium">Refresh Data</button>
-        </div>
-
-        <!-- TAB 1: EXECUTIVE DASHBOARD -->
-        <section id="tab-dashboard" class="tab-content space-y-6">
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-400 uppercase">စုစုပေါင်း အရောင်း (Total Sales)</p>
-                    <h2 id="kpi-sales" class="text-2xl font-bold text-slate-800 mt-1">0</h2>
-                    <p class="text-xs text-emerald-600 mt-2" id="kpi-orders">0 Orders</p>
-                </div>
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-400 uppercase">စုစုပေါင်း ကုန်ကျစရိတ် (Expenses)</p>
-                    <h2 id="kpi-expenses" class="text-2xl font-bold text-rose-600 mt-1">0</h2>
-                    <p class="text-xs text-slate-500 mt-2">Food Cost + OpEx</p>
-                </div>
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-400 uppercase">အသားတင် အမြတ် (Net Profit)</p>
-                    <h2 id="kpi-profit" class="text-2xl font-bold text-emerald-600 mt-1">0</h2>
-                    <p class="text-xs text-slate-500 mt-2" id="kpi-margin">Margin: 0%</p>
-                </div>
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-400 uppercase">Food Cost % (COGS)</p>
-                    <h2 id="kpi-cogs" class="text-2xl font-bold text-indigo-600 mt-1">0%</h2>
-                    <p class="text-xs text-slate-500 mt-2">Target: 28% - 35%</p>
-                </div>
+    <!-- ========================================== -->
+    <!-- LOGIN SCREEN (Auth မဝင်ရသေးလျှင် ပေါ်မည်) -->
+    <!-- ========================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-slate-900 p-4">
+        <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl space-y-6">
+            <div class="text-center">
+                <span class="bg-emerald-500 text-slate-900 font-bold px-3 py-1 rounded text-xs uppercase tracking-wider">Restaurant POS & ACC</span>
+                <h2 class="text-2xl font-bold text-slate-800 mt-3">စနစ်အတွင်းသို့ ဝင်ရောက်ရန်</h2>
+                <p class="text-xs text-slate-500 mt-1">ဆိုင်ရှင် (Owner) သို့မဟုတ် ဝန်ထမ်း (Staff) အကောင့်ဖြင့် ဝင်ပါ</p>
             </div>
-
-            <!-- Charts & Recent Logs -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                    <h3 class="font-bold text-slate-700 mb-4">အရောင်းလမ်းကြောင်း (Sales Channels)</h3>
-                    <canvas id="channelChart" height="220"></canvas>
-                </div>
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2">
-                    <h3 class="font-bold text-slate-700 mb-4">နောက်ဆုံး အသုံးစရိတ် မှတ်တမ်းများ (Recent Expenses)</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-slate-100 text-slate-600">
-                                <tr>
-                                    <th class="p-2.5">ရက်စွဲ</th>
-                                    <th class="p-2.5">အမျိုးအစား</th>
-                                    <th class="p-2.5">အကြောင်းအရာ</th>
-                                    <th class="p-2.5">ပေးချေမှု</th>
-                                    <th class="p-2.5 text-right">ပမာဏ</th>
-                                </tr>
-                            </thead>
-                            <tbody id="recent-expenses-table" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 2: DAILY OPERATIONS ENTRY -->
-        <section id="tab-entry" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Daily Sales Form -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန် (Daily Sales)</h3>
-                <form id="sales-form" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
-                            <input type="date" id="sale_date" required class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ဘောက်ချာအရေအတွက် (Orders)</label>
-                            <input type="number" id="order_count" value="0" required class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">Dine-in (ဆိုင်ထိုင်)</label>
-                            <input type="number" step="0.01" id="dine_in" value="0" class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">Takeaway (ပါဆယ်)</label>
-                            <input type="number" step="0.01" id="takeaway" value="0" class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">Delivery (Grab/Line)</label>
-                            <input type="number" step="0.01" id="delivery" value="0" class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4 pt-2 border-t">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ငွေသားရရှိမှု (Cash)</label>
-                            <input type="number" step="0.01" id="cash_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ဘဏ်လွှဲ / QR Payment</label>
-                            <input type="number" step="0.01" id="qr_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                    </div>
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-                        အရောင်းစာရင်း သိမ်းဆည်းမည်
-                    </button>
-                </form>
-            </div>
-
-            <!-- Daily Expense Form -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၂။ အသုံးစရိတ် ထည့်သွင်းရန် (Expense Entry)</h3>
-                <form id="expense-form" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
-                            <input type="date" id="expense_date" required class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">အမျိုးအစား (Category)</label>
-                            <select id="exp_category" class="w-full border rounded-lg p-2 text-sm">
-                                <option value="Food Cost">Food Cost (ကုန်ကြမ်း/ဈေးဖိုး)</option>
-                                <option value="Labor">Labor (ဝန်ထမ်းလစာ/စရိတ်)</option>
-                                <option value="Rent">Rent (ဆိုင်ခန်းလခ)</option>
-                                <option value="Utilities">Utilities (မီး/ရေ/ဂက်စ်/အင်တာနက်)</option>
-                                <option value="Supplies">Supplies (ထုပ်ပိုးပစ္စည်း/သန့်ရှင်းရေး)</option>
-                                <option value="Marketing">Marketing (ကြော်ငြာ)</option>
-                                <option value="Misc">Misc (အထွေထွေ)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">အကြောင်းအရာ (Description)</label>
-                        <input type="text" id="exp_desc" placeholder="ဥပမာ - ကြက်သား ၅ ကီလို၊ ဟင်းသီးဟင်းရွက်" required class="w-full border rounded-lg p-2 text-sm">
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ငွေပမာဏ (Amount)</label>
-                            <input type="number" step="0.01" id="exp_amount" required class="w-full border rounded-lg p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-600 mb-1">ငွေပေးချေမှုပုံစံ</label>
-                            <select id="exp_method" class="w-full border rounded-lg p-2 text-sm">
-                                <option value="Cash">Cash (ငွေသား)</option>
-                                <option value="QR/Bank">QR / Bank Transfer</option>
-                            </select>
-                        </div>
-                    </div>
-                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-                        အသုံးစရိတ် သိမ်းဆည်းမည်
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- TAB 3: PROFIT & LOSS (P&L) STATEMENT -->
-        <section id="tab-pnl" class="tab-content hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center mb-4 border-b pb-3">
+            <form id="login-form" class="space-y-4">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-800">အရှုံးအမြတ် အစီရင်ခံစာ (Profit & Loss Statement)</h3>
-                    <p class="text-xs text-slate-500">Supabase Database မှ တိုက်ရိုက်တွက်ချက်ထားသော စာရင်းချုပ်</p>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                    <input type="email" id="login-email" required placeholder="staff@restaurant.com" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
-                <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded text-xs font-medium">Print / Save PDF</button>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <p id="login-error" class="text-xs text-rose-600 hidden"></p>
+                <button type="submit" id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                    Login ဝင်မည်
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APP SCREEN (Login ဝင်ပြီးမှ ပေါ်မည်) -->
+    <!-- ========================================== -->
+    <div id="app-screen" class="hidden">
+        <!-- Top Navigation -->
+        <nav class="bg-slate-900 text-white px-6 py-3.5 flex flex-wrap justify-between items-center shadow-md sticky top-0 z-50 gap-3">
+            <div class="flex items-center space-x-3">
+                <span class="bg-emerald-500 text-slate-900 font-bold px-2.5 py-1 rounded text-xs">FINANCE HUB</span>
+                <div>
+                    <h1 class="text-base font-bold leading-tight">Restaurant Accounting</h1>
+                    <span id="user-badge" class="text-[11px] text-emerald-400 font-medium">Role: Checking...</span>
+                </div>
             </div>
-            <table class="w-full text-sm">
-                <thead class="bg-slate-100 text-slate-700">
-                    <tr>
-                        <th class="p-3 text-left">အကြောင်းအရာ (Description)</th>
-                        <th class="p-3 text-right">ပမာဏ (Amount)</th>
-                        <th class="p-3 text-right">% of Sales</th>
-                        <th class="p-3 text-right">စံသတ်မှတ်ချက် (Benchmark)</th>
-                    </tr>
-                </thead>
-                <tbody id="pnl-table-body" class="divide-y divide-slate-200"></tbody>
-            </table>
-        </section>
 
-        <!-- TAB 4: INVENTORY -->
-        <section id="tab-inventory" class="tab-content hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-            <h3 class="text-lg font-bold text-slate-800 mb-4">ကုန်ကြမ်း လက်ကျန်စာရင်း (Inventory Stock Status)</h3>
-            <table class="w-full text-sm text-left">
-                <thead class="bg-slate-100 text-slate-700">
-                    <tr>
-                        <th class="p-3">ပစ္စည်းအမည်</th>
-                        <th class="p-3">ယူနစ်</th>
-                        <th class="p-3 text-right">တစ်ယူနစ်ဈေး</th>
-                        <th class="p-3 text-right">လက်ကျန်ပမာဏ</th>
-                        <th class="p-3 text-center">အခြေအနေ (Status)</th>
-                    </tr>
-                </thead>
-                <tbody id="inventory-table-body" class="divide-y divide-slate-200"></tbody>
-            </table>
-        </section>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <button onclick="switchTab('entry')" id="btn-entry" class="tab-btn bg-emerald-600 px-3 py-1.5 rounded font-medium">စာရင်းသွင်းရန်</button>
+                <button onclick="switchTab('inventory')" id="btn-inventory" class="tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">Inventory</button>
+                <!-- Owner Only Tabs -->
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="owner-only hidden tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">Dashboard</button>
+                <button onclick="switchTab('pnl')" id="btn-pnl" class="owner-only hidden tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">P&L Report</button>
+                
+                <button onclick="handleLogout()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white px-3 py-1.5 rounded font-medium ml-2 transition">Logout</button>
+            </div>
+        </nav>
 
-    </main>
+        <!-- Main Container -->
+        <main class="max-w-7xl mx-auto p-4 sm:p-6">
+
+            <!-- Telegram Quick Trigger Bar (ဆိုင်ပိတ်ချိန် Report ပို့ရန်) -->
+            <div class="mb-6 p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center space-x-2 text-sky-900 text-sm">
+                    <span>📲 <strong>Telegram Daily Report:</strong> ဆိုင်ပိတ်ချိန် ယနေ့စာရင်းချုပ်ကို ဆိုင်ရှင်ထံ ချက်ချင်းပေးပို့နိုင်ပါသည်။</span>
+                </div>
+                <button onclick="sendTelegramReport()" id="tg-btn" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+                    Send Today's Report to Telegram
+                </button>
+            </div>
+
+            <!-- TAB 1: DAILY OPERATIONS ENTRY (Staff & Owner နှစ်ဦးစလုံး သုံးနိုင်သည်) -->
+            <section id="tab-entry" class="tab-content grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Daily Sales Form -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန် (Daily Sales)</h3>
+                    <form id="sales-form" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
+                                <input type="date" id="sale_date" required class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ဘောက်ချာအရေအတွက် (Orders)</label>
+                                <input type="number" id="order_count" value="0" required class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Dine-in</label>
+                                <input type="number" step="0.01" id="dine_in" value="0" class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Takeaway</label>
+                                <input type="number" step="0.01" id="takeaway" value="0" class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Delivery</label>
+                                <input type="number" step="0.01" id="delivery" value="0" class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 pt-2 border-t">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ငွေသားရရှိမှု (Cash)</label>
+                                <input type="number" step="0.01" id="cash_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ဘဏ်လွှဲ / QR</label>
+                                <input type="number" step="0.01" id="qr_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                            အရောင်းစာရင်း သိမ်းဆည်းမည်
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Daily Expense Form + Receipt Camera Upload -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၂။ အသုံးစရိတ်နှင့် ဘောက်ချာဓာတ်ပုံ တင်ရန်</h3>
+                    <form id="expense-form" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
+                                <input type="date" id="expense_date" required class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">အမျိုးအစား (Category)</label>
+                                <select id="exp_category" class="w-full border rounded-lg p-2 text-sm">
+                                    <option value="Food Cost">Food Cost (ကုန်ကြမ်း/ဈေးဖိုး)</option>
+                                    <option value="Supplies">Supplies (ထုပ်ပိုးပစ္စည်း/သန့်ရှင်းရေး)</option>
+                                    <option value="Utilities">Utilities (မီး/ရေ/ဂက်စ်/အင်တာနက်)</option>
+                                    <option value="Labor">Labor (ဝန်ထမ်းလစာ/စရိတ်)</option>
+                                    <option value="Rent">Rent (ဆိုင်ခန်းလခ)</option>
+                                    <option value="Marketing">Marketing (ကြော်ငြာ)</option>
+                                    <option value="Misc">Misc (အထွေထွေ)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">အကြောင်းအရာ (Description)</label>
+                            <input type="text" id="exp_desc" placeholder="ဥပမာ - ကြက်သား ၅ ကီလို၊ ဟင်းသီးဟင်းရွက်" required class="w-full border rounded-lg p-2 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ငွေပမာဏ (Amount)</label>
+                                <input type="number" step="0.01" id="exp_amount" required class="w-full border rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ငွေပေးချေမှုပုံစံ</label>
+                                <select id="exp_method" class="w-full border rounded-lg p-2 text-sm">
+                                    <option value="Cash">Cash (ငွေသား)</option>
+                                    <option value="QR/Bank">QR / Bank Transfer</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Camera / File Input for Receipt -->
+                        <div class="bg-slate-50 p-3 rounded-lg border border-dashed border-slate-300">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">📸 ဘောက်ချာဓာတ်ပုံ ရိုက်တင်ရန် (Receipt Photo)</label>
+                            <input type="file" id="receipt_file" accept="image/*" capture="environment" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                        </div>
+                        <button type="submit" id="exp-submit-btn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                            အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းမည်
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 2: EXECUTIVE DASHBOARD (Owner Only) -->
+            <section id="tab-dashboard" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-400 uppercase">စုစုပေါင်း အရောင်း</p>
+                        <h2 id="kpi-sales" class="text-2xl font-bold text-slate-800 mt-1">0</h2>
+                        <p class="text-xs text-emerald-600 mt-2" id="kpi-orders">0 Orders</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-400 uppercase">စုစုပေါင်း ကုန်ကျစရိတ်</p>
+                        <h2 id="kpi-expenses" class="text-2xl font-bold text-rose-600 mt-1">0</h2>
+                        <p class="text-xs text-slate-500 mt-2">Food Cost + OpEx</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-400 uppercase">အသားတင် အမြတ်</p>
+                        <h2 id="kpi-profit" class="text-2xl font-bold text-emerald-600 mt-1">0</h2>
+                        <p class="text-xs text-slate-500 mt-2" id="kpi-margin">Margin: 0%</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-400 uppercase">Food Cost %</p>
+                        <h2 id="kpi-cogs" class="text-2xl font-bold text-indigo-600 mt-1">0%</h2>
+                        <p class="text-xs text-slate-500 mt-2">Target: 28% - 35%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-700 mb-4">အရောင်းလမ်းကြောင်း (Channels)</h3>
+                        <canvas id="channelChart" height="220"></canvas>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2">
+                        <h3 class="font-bold text-slate-700 mb-4">နောက်ဆုံး အသုံးစရိတ်နှင့် ဘောက်ချာများ</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600">
+                                    <tr>
+                                        <th class="p-2.5">ရက်စွဲ</th>
+                                        <th class="p-2.5">အမျိုးအစား</th>
+                                        <th class="p-2.5">အကြောင်းအရာ</th>
+                                        <th class="p-2.5 text-center">ဘောက်ချာ</th>
+                                        <th class="p-2.5 text-right">ပမာဏ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-expenses-table" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: P&L REPORT (Owner Only) -->
+            <section id="tab-pnl" class="tab-content hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <h3 class="text-lg font-bold text-slate-800">အရှုံးအမြတ် အစီရင်ခံစာ (Profit & Loss Statement)</h3>
+                    <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded text-xs font-medium">Print / Save PDF</button>
+                </div>
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                            <th class="p-3 text-left">အကြောင်းအရာ (Description)</th>
+                            <th class="p-3 text-right">ပမာဏ (Amount)</th>
+                            <th class="p-3 text-right">% of Sales</th>
+                            <th class="p-3 text-right">Benchmark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pnl-table-body" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </section>
+
+            <!-- TAB 4: INVENTORY -->
+            <section id="tab-inventory" class="tab-content hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">ကုန်ကြမ်း လက်ကျန်စာရင်း (Inventory Stock)</h3>
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                            <th class="p-3">ပစ္စည်းအမည်</th>
+                            <th class="p-3">ယူနစ်</th>
+                            <th class="p-3 text-right">လက်ကျန်ပမာဏ</th>
+                            <th class="p-3 text-center">အခြေအနေ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table-body" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
 
     <script>
-        // ==========================================
-        // ၁။ SUPABASE CONFIGURATION (ချိတ်ဆက်ပြီးသား)
-        // ==========================================
         const SUPABASE_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
-        
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        let channelChartInstance = null;
 
-        // Set Default Dates to Today
+        let currentUserRole = 'staff';
+        let channelChartInstance = null;
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('sale_date').value = today;
         document.getElementById('expense_date').value = today;
 
-        // Tab Navigation Logic
+        // ==========================================
+        // ၁။ AUTHENTICATION & ROLE PERMISSION LOGIC
+        // ==========================================
+        async function checkAuthSession() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                await setupUserRoleAndUI(session.user);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('app-screen').classList.add('hidden');
+            }
+        }
+
+        async function setupUserRoleAndUI(user) {
+            // user_roles ဇယားမှ Role စစ်ဆေးခြင်း
+            const { data: roleData } = await supabaseClient
+                .from('user_roles')
+                .select('role')
+                .eq('user_id', user.id)
+                .single();
+
+            currentUserRole = roleData ? roleData.role : 'staff';
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('user-badge').innerText = `${user.email} (${currentUserRole.toUpperCase()})`;
+
+            // Owner ဖြစ်မှသာ Dashboard နှင့် P&L Report ကို ပြသမည်
+            if (currentUserRole === 'owner') {
+                document.querySelectorAll('.owner-only').forEach(el => el.classList.remove('hidden'));
+                switchTab('dashboard');
+            } else {
+                document.querySelectorAll('.owner-only').forEach(el => el.classList.add('hidden'));
+                switchTab('entry');
+            }
+
+            loadAllData();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const errEl = document.getElementById('login-error');
+            btn.innerText = 'စစ်ဆေးနေပါသည်...';
+            errEl.classList.add('hidden');
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            btn.innerText = 'Login ဝင်မည်';
+
+            if (error) {
+                errEl.innerText = 'Login မအောင်မြင်ပါ: ' + error.message;
+                errEl.classList.remove('hidden');
+            } else {
+                await setupUserRoleAndUI(data.user);
+            }
+        });
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            window.location.reload();
+        }
+
         function switchTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-            
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('bg-emerald-600');
                 btn.classList.add('hover:bg-slate-800');
@@ -250,35 +351,100 @@
             document.getElementById(`btn-${tabName}`).classList.remove('hover:bg-slate-800');
         }
 
-        // Load Data from Supabase
-        async function loadAllData() {
-            const banner = document.getElementById('status-banner');
-            const statusText = document.getElementById('status-text');
+        // ==========================================
+        // ၂။ EXPENSE & RECEIPT IMAGE UPLOAD LOGIC
+        // ==========================================
+        document.getElementById('expense-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('exp-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'ဘောက်ချာပုံနှင့် စာရင်း သိမ်းဆည်းနေပါသည်...';
 
-            try {
-                const [salesRes, expensesRes, inventoryRes] = await Promise.all([
-                    supabaseClient.from('daily_sales').select('*').order('sale_date', { ascending: false }),
-                    supabaseClient.from('expenses').select('*').order('expense_date', { ascending: false }),
-                    supabaseClient.from('inventory_items').select('*').order('item_name')
-                ]);
+            let uploadedReceiptUrl = null;
+            const fileInput = document.getElementById('receipt_file');
 
-                if (salesRes.error) throw salesRes.error;
-                if (expensesRes.error) throw expensesRes.error;
-                if (inventoryRes.error) throw inventoryRes.error;
+            // ဓာတ်ပုံရွေးချယ်ထားပါက Supabase Storage ('receipts') သို့ အရင်တင်မည်
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
 
-                banner.className = "mb-6 p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm flex justify-between items-center border border-emerald-200";
-                statusText.innerText = "✅ Supabase Database နှင့် အောင်မြင်စွာ ချိတ်ဆက်ထားပါသည်။";
+                const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                    .from('receipts')
+                    .upload(fileName, file);
 
-                renderDashboardAndPnL(salesRes.data || [], expensesRes.data || []);
-                renderInventory(inventoryRes.data || []);
-            } catch (error) {
-                console.error('Error fetching data:', error);
-                banner.className = "mb-6 p-3 rounded-lg bg-rose-50 text-rose-800 text-sm flex justify-between items-center border border-rose-200";
-                statusText.innerText = `❌ ချိတ်ဆက်မှု အမှားအယွင်းရှိနေပါသည် (${error.message}) - SQL Schema ကို Run ထားခြင်း ရှိ/မရှိ စစ်ဆေးပါ။`;
+                if (uploadError) {
+                    alert('ဓာတ်ပုံတင်ရာတွင် အမှားရှိနေပါသည်: ' + uploadError.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = 'အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းမည်';
+                    return;
+                }
+
+                const { data: publicUrlData } = supabaseClient.storage.from('receipts').getPublicUrl(fileName);
+                uploadedReceiptUrl = publicUrlData.publicUrl;
+            }
+
+            const payload = {
+                expense_date: document.getElementById('expense_date').value,
+                category: document.getElementById('exp_category').value,
+                description: document.getElementById('exp_desc').value,
+                amount: Number(document.getElementById('exp_amount').value),
+                payment_method: document.getElementById('exp_method').value,
+                receipt_url: uploadedReceiptUrl
+            };
+
+            const { error } = await supabaseClient.from('expenses').insert([payload]);
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းမည်';
+
+            if (error) {
+                alert('Error: ' + error.message);
+            } else {
+                alert('✅ အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းပြီးပါပြီ!');
+                e.target.reset();
+                document.getElementById('expense_date').value = today;
+                loadAllData();
+            }
+        });
+
+        // ==========================================
+        // ၃။ TELEGRAM DAILY REPORT TRIGGER
+        // ==========================================
+        async function sendTelegramReport() {
+            const btn = document.getElementById('tg-btn');
+            btn.disabled = true;
+            btn.innerText = 'Telegram သို့ ပေးပို့နေပါသည်...';
+
+            const { data, error } = await supabaseClient.functions.invoke('telegram-daily-report', {
+                body: { report_date: today }
+            });
+
+            btn.disabled = false;
+            btn.innerText = "Send Today's Report to Telegram";
+
+            if (error) {
+                alert('❌ Telegram ပို့ရာတွင် အမှားရှိနေပါသည် (Edge Function နှင့် Secrets ကို စစ်ဆေးပါ): ' + error.message);
+            } else {
+                alert('✅ ယနေ့ အရောင်းနှင့် အမြတ်စာရင်းချုပ်ကို Telegram သို့ ပေးပို့ပြီးပါပြီ!');
             }
         }
 
-        // Render Dashboard & P&L Calculations
+        // ==========================================
+        // ၄။ DATA LOADING & RENDERING
+        // ==========================================
+        async function loadAllData() {
+            const [salesRes, expensesRes, inventoryRes] = await Promise.all([
+                supabaseClient.from('daily_sales').select('*').order('sale_date', { ascending: false }),
+                supabaseClient.from('expenses').select('*').order('expense_date', { ascending: false }),
+                supabaseClient.from('inventory_items').select('*').order('item_name')
+            ]);
+
+            if (currentUserRole === 'owner') {
+                renderDashboardAndPnL(salesRes.data || [], expensesRes.data || []);
+            }
+            renderInventory(inventoryRes.data || []);
+        }
+
         function renderDashboardAndPnL(sales, expenses) {
             let totalDineIn = 0, totalTakeaway = 0, totalDelivery = 0, totalOrders = 0;
             sales.forEach(s => {
@@ -289,7 +455,6 @@
             });
             const totalRevenue = totalDineIn + totalTakeaway + totalDelivery;
 
-            // Group Expenses by Category
             const catTotals = { 'Food Cost': 0, 'Labor': 0, 'Rent': 0, 'Utilities': 0, 'Supplies': 0, 'Marketing': 0, 'Misc': 0 };
             let totalExpenses = 0;
             expenses.forEach(e => {
@@ -305,7 +470,6 @@
             const netMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
             const cogsPercent = totalRevenue > 0 ? ((cogs / totalRevenue) * 100).toFixed(1) : 0;
 
-            // Update KPI Cards
             document.getElementById('kpi-sales').innerText = totalRevenue.toLocaleString();
             document.getElementById('kpi-orders').innerText = `${totalOrders} Orders`;
             document.getElementById('kpi-expenses').innerText = totalExpenses.toLocaleString();
@@ -313,19 +477,21 @@
             document.getElementById('kpi-margin').innerText = `Net Margin: ${netMargin}%`;
             document.getElementById('kpi-cogs').innerText = `${cogsPercent}%`;
 
-            // Update Recent Expenses Table
-            const expTable = document.getElementById('recent-expenses-table');
-            expTable.innerHTML = expenses.slice(0, 6).map(e => `
+            // Recent Expenses Table with Receipt Link
+            document.getElementById('recent-expenses-table').innerHTML = expenses.slice(0, 8).map(e => `
                 <tr>
                     <td class="p-2.5 text-slate-500">${e.expense_date}</td>
                     <td class="p-2.5"><span class="bg-slate-100 px-2 py-0.5 rounded text-xs font-medium">${e.category}</span></td>
                     <td class="p-2.5">${e.description}</td>
-                    <td class="p-2.5 text-xs text-slate-500">${e.payment_method}</td>
+                    <td class="p-2.5 text-center">
+                        ${e.receipt_url 
+                            ? `<a href="${e.receipt_url}" target="_blank" class="text-sky-600 hover:underline text-xs font-semibold">🖼️ ကြည့်ရန်</a>` 
+                            : '<span class="text-slate-300 text-xs">-</span>'}
+                    </td>
                     <td class="p-2.5 text-right font-semibold text-rose-600">${Number(e.amount).toLocaleString()}</td>
                 </tr>
             `).join('');
 
-            // Update P&L Statement Table
             const pct = (val) => totalRevenue > 0 ? ((val / totalRevenue) * 100).toFixed(1) + '%' : '0%';
             document.getElementById('pnl-table-body').innerHTML = `
                 <tr class="font-bold bg-slate-50"><td class="p-3">၁။ စုစုပေါင်း အရောင်း (Total Revenue)</td><td class="p-3 text-right">${totalRevenue.toLocaleString()}</td><td class="p-3 text-right">100%</td><td class="p-3 text-right">-</td></tr>
@@ -338,22 +504,17 @@
                 <tr class="font-bold text-base bg-slate-900 text-white"><td class="p-3">၃။ အသားတင် အမြတ် (Net Profit)</td><td class="p-3 text-right text-emerald-400">${netProfit.toLocaleString()}</td><td class="p-3 text-right">${pct(netProfit)}</td><td class="p-3 text-right text-slate-300">15% - 25%+</td></tr>
             `;
 
-            // Render Chart
             const ctx = document.getElementById('channelChart').getContext('2d');
             if (channelChartInstance) channelChartInstance.destroy();
             channelChartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: ['Dine-in', 'Takeaway', 'Delivery'],
-                    datasets: [{
-                        data: [totalDineIn, totalTakeaway, totalDelivery],
-                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b']
-                    }]
+                    datasets: [{ data: [totalDineIn, totalTakeaway, totalDelivery], backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'] }]
                 }
             });
         }
 
-        // Render Inventory Table
         function renderInventory(items) {
             document.getElementById('inventory-table-body').innerHTML = items.map(item => {
                 const isLow = Number(item.current_stock) <= Number(item.min_stock_level);
@@ -361,11 +522,10 @@
                     <tr>
                         <td class="p-3 font-medium">${item.item_name}</td>
                         <td class="p-3 text-slate-500">${item.unit}</td>
-                        <td class="p-3 text-right">${Number(item.unit_cost).toLocaleString()}</td>
                         <td class="p-3 text-right font-bold">${item.current_stock}</td>
                         <td class="p-3 text-center">
                             ${isLow 
-                                ? '<span class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full text-xs font-semibold">Low Stock (မှာယူရန်)</span>' 
+                                ? '<span class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full text-xs font-semibold">Low Stock</span>' 
                                 : '<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">In Stock</span>'}
                         </td>
                     </tr>
@@ -373,7 +533,7 @@
             }).join('');
         }
 
-        // Handle Daily Sales Submission
+        // Daily Sales Submission
         document.getElementById('sales-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const payload = {
@@ -385,4 +545,18 @@
                 cash_amount: Number(document.getElementById('cash_amount').value),
                 qr_amount: Number(document.getElementById('qr_amount').value)
             };
-            const
+            const { error } = await supabaseClient.from('daily_sales').insert([payload]);
+            if (error) alert('Error: ' + error.message);
+            else {
+                alert('✅ အရောင်းစာရင်း သိမ်းဆည်းပြီးပါပြီ!');
+                e.target.reset();
+                document.getElementById('sale_date').value = today;
+                loadAllData();
+            }
+        });
+
+        // Start App
+        checkAuthSession();
+    </script>
+</body>
+</html>
