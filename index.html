@@ -62,7 +62,6 @@
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" data-i18n="tab_dashboard" class="owner-only hidden tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">Dashboard</button>
                 <button onclick="switchTab('pnl')" id="btn-pnl" data-i18n="tab_pnl" class="owner-only hidden tab-btn hover:bg-slate-800 px-3 py-1.5 rounded font-medium">P&L Report</button>
 
-                <!-- Language Selector -->
                 <div class="flex items-center bg-slate-800 rounded p-0.5 ml-1">
                     <button type="button" onclick="setLanguage('th')" id="lang-nav-th" class="lang-nav px-2 py-1 rounded text-xs font-semibold hover:bg-slate-700">TH</button>
                     <button type="button" onclick="setLanguage('my')" id="lang-nav-my" class="lang-nav px-2 py-1 rounded text-xs font-semibold bg-emerald-600 text-white">MM</button>
@@ -74,10 +73,10 @@
             </div>
         </nav>
 
-        <main class="max-w-7xl mx-auto p-4 sm:p-6">
+        <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
 
             <!-- Telegram Quick Trigger Bar -->
-            <div class="mb-6 p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap justify-between items-center gap-3">
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap justify-between items-center gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-sky-900 text-sm">
                     <span>📲 <strong data-i18n="tg_label">Telegram Report (rdemo66):</strong> <code>-1005937785982</code></span>
                     <a href="https://t.me/+h0e4GsCfT7ExM2I1" target="_blank" data-i18n="tg_group_link" class="text-xs underline text-sky-700 font-medium ml-2">Open Group</a>
@@ -87,18 +86,39 @@
                 </button>
             </div>
 
+            <!-- START DATE & END DATE FILTER BAR (Owner Analytics Filter) -->
+            <div id="date-filter-bar" class="owner-only hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span data-i18n="filter_label" class="text-xs font-bold uppercase tracking-wider text-slate-500">📅 Date Range Filter:</span>
+                    <div class="flex items-center gap-1.5">
+                        <label for="filter-start-date" data-i18n="start_date_label" class="text-xs font-medium text-slate-600">Start</label>
+                        <input type="date" id="filter-start-date" onchange="applyDateFilter()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <span class="text-slate-400 text-xs">→</span>
+                    <div class="flex items-center gap-1.5">
+                        <label for="filter-end-date" data-i18n="end_date_label" class="text-xs font-medium text-slate-600">End</label>
+                        <input type="date" id="filter-end-date" onchange="applyDateFilter()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setPresetRange('7d')" data-i18n="preset_7d" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Last 7 Days</button>
+                    <button type="button" onclick="setPresetRange('month')" data-i18n="preset_month" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">This Month</button>
+                    <button type="button" onclick="setPresetRange('all')" data-i18n="preset_all" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 border border-emerald-200">All Dates</button>
+                </div>
+            </div>
+
             <!-- TAB 1: DAILY OPERATIONS ENTRY -->
             <section id="tab-entry" class="tab-content grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <h3 data-i18n="sales_form_title" class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန် (Daily Sales)</h3>
+                    <h3 data-i18n="sales_form_title" class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန်</h3>
                     <form id="sales-form" class="space-y-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label data-i18n="date_label" class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
+                                <label data-i18n="date_label" class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ</label>
                                 <input type="date" id="sale_date" required class="w-full border rounded-lg p-2 text-sm">
                             </div>
                             <div>
-                                <label data-i18n="orders_label" class="block text-xs font-medium text-slate-600 mb-1">ဘောက်ချာအရေအတွက် (Orders)</label>
+                                <label data-i18n="orders_label" class="block text-xs font-medium text-slate-600 mb-1">ဘောက်ချာအရေအတွက်</label>
                                 <input type="number" id="order_count" value="0" required class="w-full border rounded-lg p-2 text-sm">
                             </div>
                         </div>
@@ -118,11 +138,11 @@
                         </div>
                         <div class="grid grid-cols-2 gap-4 pt-2 border-t">
                             <div>
-                                <label data-i18n="cash_label" class="block text-xs font-medium text-slate-600 mb-1">ငွေသားရရှိမှု (Cash)</label>
+                                <label data-i18n="cash_label" class="block text-xs font-medium text-slate-600 mb-1">Cash</label>
                                 <input type="number" step="0.01" id="cash_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
                             </div>
                             <div>
-                                <label data-i18n="qr_label" class="block text-xs font-medium text-slate-600 mb-1">ဘဏ်လွှဲ / QR</label>
+                                <label data-i18n="qr_label" class="block text-xs font-medium text-slate-600 mb-1">Bank Transfer / QR</label>
                                 <input type="number" step="0.01" id="qr_amount" value="0" class="w-full border rounded-lg p-2 text-sm">
                             </div>
                         </div>
@@ -137,11 +157,11 @@
                     <form id="expense-form" class="space-y-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label data-i18n="date_label" class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ (Date)</label>
+                                <label data-i18n="date_label" class="block text-xs font-medium text-slate-600 mb-1">ရက်စွဲ</label>
                                 <input type="date" id="expense_date" required class="w-full border rounded-lg p-2 text-sm">
                             </div>
                             <div>
-                                <label data-i18n="category_label" class="block text-xs font-medium text-slate-600 mb-1">အမျိုးအစား (Category)</label>
+                                <label data-i18n="category_label" class="block text-xs font-medium text-slate-600 mb-1">အမျိုးအစား</label>
                                 <select id="exp_category" class="w-full border rounded-lg p-2 text-sm">
                                     <option value="Food Cost">Food Cost</option>
                                     <option value="Supplies">Supplies</option>
@@ -154,12 +174,12 @@
                             </div>
                         </div>
                         <div>
-                            <label data-i18n="desc_label" class="block text-xs font-medium text-slate-600 mb-1">အကြောင်းအရာ (Description)</label>
+                            <label data-i18n="desc_label" class="block text-xs font-medium text-slate-600 mb-1">အကြောင်းအရာ</label>
                             <input type="text" id="exp_desc" required class="w-full border rounded-lg p-2 text-sm">
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label data-i18n="amount_label" class="block text-xs font-medium text-slate-600 mb-1">ငွေပမာဏ (Amount)</label>
+                                <label data-i18n="amount_label" class="block text-xs font-medium text-slate-600 mb-1">ငွေပမာဏ</label>
                                 <input type="number" step="0.01" id="exp_amount" required class="w-full border rounded-lg p-2 text-sm">
                             </div>
                             <div>
@@ -171,7 +191,7 @@
                             </div>
                         </div>
                         <div class="bg-slate-50 p-3 rounded-lg border border-dashed border-slate-300">
-                            <label data-i18n="receipt_label" class="block text-xs font-semibold text-slate-700 mb-1">📸 ဘောက်ချာဓာတ်ပုံ ရိုက်တင်ရန် (Receipt Photo)</label>
+                            <label data-i18n="receipt_label" class="block text-xs font-semibold text-slate-700 mb-1">📸 ဘောက်ချာဓာတ်ပုံ ရိုက်တင်ရန်</label>
                             <input type="file" id="receipt_file" accept="image/*" capture="environment" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
                         </div>
                         <button type="submit" id="exp-submit-btn" data-i18n="save_exp_btn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg text-sm transition">
@@ -208,7 +228,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-                        <h3 data-i18n="chart_channels" class="font-bold text-slate-700 mb-4">အရောင်းလမ်းကြောင်း (Channels)</h3>
+                        <h3 data-i18n="chart_channels" class="font-bold text-slate-700 mb-4">အရောင်းလမ်းကြောင်းများ</h3>
                         <canvas id="channelChart" height="220"></canvas>
                     </div>
                     <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 lg:col-span-2">
@@ -233,8 +253,11 @@
 
             <!-- TAB 3: P&L REPORT (Owner Only) -->
             <section id="tab-pnl" class="tab-content hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <div class="flex justify-between items-center mb-4 border-b pb-3">
-                    <h3 data-i18n="pnl_title" class="text-lg font-bold text-slate-800">အရှုံးအမြတ် အစီရင်ခံစာ (rdemo66)</h3>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b pb-3">
+                    <div>
+                        <h3 data-i18n="pnl_title" class="text-lg font-bold text-slate-800">အရှုံးအမြတ် အစီရင်ခံစာ (rdemo66)</h3>
+                        <p id="pnl-range-caption" class="text-xs text-slate-500"></p>
+                    </div>
                     <button onclick="window.print()" data-i18n="print_btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded text-xs font-medium">Print / Save PDF</button>
                 </div>
                 <table class="w-full text-sm">
@@ -277,9 +300,6 @@
 
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // ==========================================
-        // 4-LANGUAGE DICTIONARY (TH / MY / EN / ZH)
-        // ==========================================
         const I18N = {
             my: {
                 login_title: "စနစ်အတွင်းသို့ ဝင်ရောက်ရန်",
@@ -296,6 +316,12 @@
                 tg_label: "Telegram နေ့စဉ်အချုပ် (rdemo66):",
                 tg_group_link: "Group ဖွင့်ရန်",
                 tg_send_btn: "ယနေ့ Report ကို Telegram သို့ ပို့မည်",
+                filter_label: "📅 ရက်စွဲအလိုက် စစ်ထုတ်ရန်:",
+                start_date_label: "စတင်ရက်",
+                end_date_label: "ပြီးဆုံးရက်",
+                preset_7d: "၇ ရက်အတွင်း",
+                preset_month: "ယခုလ",
+                preset_all: "ရက်စွဲအားလုံး",
                 sales_form_title: "၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန်",
                 date_label: "ရက်စွဲ",
                 orders_label: "ဘောက်ချာအရေအတွက်",
@@ -318,7 +344,7 @@
                 kpi_profit: "အသားတင် အမြတ်",
                 kpi_cogs: "ကုန်ကြမ်းရာခိုင်နှုန်း (COGS %)",
                 chart_channels: "အရောင်းလမ်းကြောင်းများ",
-                recent_exp_title: "နောက်ဆုံး အသုံးစရိတ်နှင့် ဘောက်ချာများ",
+                recent_exp_title: "အသုံးစရိတ်နှင့် ဘောက်ချာများ",
                 th_date: "ရက်စွဲ",
                 th_cat: "အမျိုးအစား",
                 th_desc: "အကြောင်းအရာ",
@@ -333,7 +359,8 @@
                 th_status: "အခြေအနေ",
                 view_receipt: "🖼️ ကြည့်ရန်",
                 low_stock: "လက်ကျန်နည်း",
-                in_stock: "လုံလောက်"
+                in_stock: "လုံလောက်",
+                all_dates_text: "ရက်စွဲအားလုံး"
             },
             th: {
                 login_title: "เข้าสู่ระบบจัดการร้านอาหาร",
@@ -350,6 +377,12 @@
                 tg_label: "รายงานประจำวัน Telegram (rdemo66):",
                 tg_group_link: "เปิดกลุ่ม",
                 tg_send_btn: "ส่งรายงานวันนี้ไป Telegram",
+                filter_label: "📅 กรองช่วงวันที่:",
+                start_date_label: "เริ่มต้น",
+                end_date_label: "สิ้นสุด",
+                preset_7d: "7 วันล่าสุด",
+                preset_month: "เดือนนี้",
+                preset_all: "ทั้งหมด",
                 sales_form_title: "1. บันทึกยอดขายประจำวัน (Daily Sales)",
                 date_label: "วันที่",
                 orders_label: "จำนวนบิล/ออเดอร์",
@@ -372,7 +405,7 @@
                 kpi_profit: "กำไรสุทธิ (Net Profit)",
                 kpi_cogs: "สัดส่วนต้นทุนวัตถุดิบ (COGS %)",
                 chart_channels: "สัดส่วนช่องทางการขาย",
-                recent_exp_title: "รายจ่ายและใบเสร็จล่าสุด",
+                recent_exp_title: "รายจ่ายและใบเสร็จตามช่วงวันที่",
                 th_date: "วันที่",
                 th_cat: "หมวดหมู่",
                 th_desc: "รายละเอียด",
@@ -387,7 +420,8 @@
                 th_status: "สถานะ",
                 view_receipt: "🖼️ ดูรูป",
                 low_stock: "ใกล้หมด",
-                in_stock: "ปกติ"
+                in_stock: "ปกติ",
+                all_dates_text: "ทุกช่วงวันที่"
             },
             en: {
                 login_title: "Sign In to Workspace",
@@ -404,6 +438,12 @@
                 tg_label: "Telegram Daily Report (rdemo66):",
                 tg_group_link: "Open Group",
                 tg_send_btn: "Send Today's Report to Telegram",
+                filter_label: "📅 Date Range Filter:",
+                start_date_label: "Start",
+                end_date_label: "End",
+                preset_7d: "Last 7 Days",
+                preset_month: "This Month",
+                preset_all: "All Dates",
                 sales_form_title: "1. Daily Sales Entry",
                 date_label: "Date",
                 orders_label: "Orders Count",
@@ -426,7 +466,7 @@
                 kpi_profit: "Net Profit",
                 kpi_cogs: "Food Cost % (COGS)",
                 chart_channels: "Sales Channels",
-                recent_exp_title: "Recent Expenses & Receipts",
+                recent_exp_title: "Filtered Expenses & Receipts",
                 th_date: "Date",
                 th_cat: "Category",
                 th_desc: "Description",
@@ -441,7 +481,8 @@
                 th_status: "Status",
                 view_receipt: "🖼️ View",
                 low_stock: "Low Stock",
-                in_stock: "In Stock"
+                in_stock: "In Stock",
+                all_dates_text: "All Dates"
             },
             zh: {
                 login_title: "登录餐厅财务系统",
@@ -458,6 +499,12 @@
                 tg_label: "Telegram 日报 (rdemo66):",
                 tg_group_link: "打开群组",
                 tg_send_btn: "发送今日报表到 Telegram",
+                filter_label: "📅 日期范围筛选:",
+                start_date_label: "开始",
+                end_date_label: "结束",
+                preset_7d: "近7天",
+                preset_month: "本月",
+                preset_all: "全部日期",
                 sales_form_title: "1. 每日销售录入 (Daily Sales)",
                 date_label: "日期",
                 orders_label: "订单数量",
@@ -480,7 +527,7 @@
                 kpi_profit: "净利润",
                 kpi_cogs: "食材成本率 (COGS %)",
                 chart_channels: "销售渠道占比",
-                recent_exp_title: "最近支出与收据",
+                recent_exp_title: "筛选范围内的支出与收据",
                 th_date: "日期",
                 th_cat: "类别",
                 th_desc: "说明",
@@ -495,11 +542,67 @@
                 th_status: "状态",
                 view_receipt: "🖼️ 查看",
                 low_stock: "库存不足",
-                in_stock: "充足"
+                in_stock: "充足",
+                all_dates_text: "全部日期"
             }
         };
 
         let currentLang = localStorage.getItem('rdemo66_lang') || 'my';
+        let currentUserRole = 'staff';
+        let channelChartInstance = null;
+        let allSales = [];
+        let allExpenses = [];
+        let allInventory = [];
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('sale_date').value = today;
+        document.getElementById('expense_date').value = today;
+
+        // Default filter to current month
+        setPresetRange('month', false);
+
+        function setPresetRange(preset, shouldApply = true) {
+            const startInput = document.getElementById('filter-start-date');
+            const endInput = document.getElementById('filter-end-date');
+            const now = new Date();
+
+            if (preset === 'all') {
+                startInput.value = '';
+                endInput.value = '';
+            } else if (preset === '7d') {
+                const d = new Date(now);
+                d.setDate(now.getDate() - 6);
+                startInput.value = d.toISOString().split('T')[0];
+                endInput.value = today;
+            } else if (preset === 'month') {
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                startInput.value = firstDay.toISOString().split('T')[0];
+                endInput.value = today;
+            }
+
+            if (shouldApply) applyDateFilter();
+        }
+
+        function filterByDateRange(rows, dateField) {
+            const startVal = document.getElementById('filter-start-date').value;
+            const endVal = document.getElementById('filter-end-date').value;
+
+            return rows.filter(row => {
+                const d = row[dateField];
+                if (!d) return false;
+                if (startVal && d < startVal) return false;
+                if (endVal && d > endVal) return false;
+                return true;
+            });
+        }
+
+        function applyDateFilter() {
+            if (currentUserRole === 'owner') {
+                const filteredSales = filterByDateRange(allSales, 'sale_date');
+                const filteredExpenses = filterByDateRange(allExpenses, 'expense_date');
+                renderDashboardAndPnL(filteredSales, filteredExpenses);
+            }
+        }
 
         function setLanguage(lang) {
             currentLang = lang;
@@ -512,7 +615,6 @@
                 if (dict[key]) el.textContent = dict[key];
             });
 
-            // Highlight active language buttons
             ['th', 'my', 'en', 'zh'].forEach(code => {
                 const loginBtn = document.getElementById(`lang-login-${code}`);
                 const navBtn = document.getElementById(`lang-nav-${code}`);
@@ -528,22 +630,9 @@
                 }
             });
 
-            // Re-render dynamic tables with updated labels
-            if (currentUserRole === 'owner') {
-                renderDashboardAndPnL(cachedSales, cachedExpenses);
-            }
-            renderInventory(cachedInventory);
+            applyDateFilter();
+            renderInventory(allInventory);
         }
-
-        let currentUserRole = 'staff';
-        let channelChartInstance = null;
-        let cachedSales = [];
-        let cachedExpenses = [];
-        let cachedInventory = [];
-
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('sale_date').value = today;
-        document.getElementById('expense_date').value = today;
 
         async function checkAuthSession() {
             const { data: { session } } = await supabaseClient.auth.getSession();
@@ -682,8 +771,8 @@
                     return;
                 }
 
-                const daySales = cachedSales.filter(s => s.sale_date === today);
-                const dayExpenses = cachedExpenses.filter(e => e.expense_date === today);
+                const daySales = allSales.filter(s => s.sale_date === today);
+                const dayExpenses = allExpenses.filter(e => e.expense_date === today);
 
                 let dineIn = 0, takeaway = 0, delivery = 0, cash = 0, qr = 0, orders = 0;
                 daySales.forEach(s => {
@@ -730,18 +819,23 @@
                 supabaseClient.from('inventory_items').select('*').order('item_name')
             ]);
 
-            cachedSales = salesRes.data || [];
-            cachedExpenses = expensesRes.data || [];
-            cachedInventory = inventoryRes.data || [];
+            allSales = salesRes.data || [];
+            allExpenses = expensesRes.data || [];
+            allInventory = inventoryRes.data || [];
 
-            if (currentUserRole === 'owner') {
-                renderDashboardAndPnL(cachedSales, cachedExpenses);
-            }
-            renderInventory(cachedInventory);
+            applyDateFilter();
+            renderInventory(allInventory);
         }
 
         function renderDashboardAndPnL(sales, expenses) {
             const dict = I18N[currentLang] || I18N.my;
+            const startVal = document.getElementById('filter-start-date').value;
+            const endVal = document.getElementById('filter-end-date').value;
+            const rangeText = (!startVal && !endVal)
+                ? dict.all_dates_text
+                : `${startVal || '...'} → ${endVal || '...'}`;
+            document.getElementById('pnl-range-caption').textContent = rangeText;
+
             let totalDineIn = 0, totalTakeaway = 0, totalDelivery = 0, totalOrders = 0;
             sales.forEach(s => {
                 totalDineIn += Number(s.dine_in);
@@ -773,7 +867,7 @@
             document.getElementById('kpi-margin').innerText = `Margin: ${netMargin}%`;
             document.getElementById('kpi-cogs').innerText = `${cogsPercent}%`;
 
-            document.getElementById('recent-expenses-table').innerHTML = expenses.slice(0, 8).map(e => `
+            document.getElementById('recent-expenses-table').innerHTML = expenses.slice(0, 10).map(e => `
                 <tr>
                     <td class="p-2.5 text-slate-500">${e.expense_date}</td>
                     <td class="p-2.5"><span class="bg-slate-100 px-2 py-0.5 rounded text-xs font-medium">${e.category}</span></td>
