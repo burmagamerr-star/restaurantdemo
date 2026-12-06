@@ -83,14 +83,14 @@
         </div>
         <div class="toolbar">
             <div class="seg" id="presets">
-                <button data-range="7">၇ ရက်</button>
-                <button data-range="30">၃၀ ရက်</button>
-                <button data-range="month">ယခုလ</button>
-                <button data-range="all" class="on">အားလုံး</button>
+                <button type="button" data-range="7">၇ ရက်</button>
+                <button type="button" data-range="30">၃၀ ရက်</button>
+                <button type="button" data-range="month">ယခုလ</button>
+                <button type="button" data-range="all" class="on">အားလုံး</button>
             </div>
             <input type="date" id="start"><input type="date" id="end">
-            <button class="btn ghost" id="refresh">Refresh</button>
-            <button class="btn ghost" id="logout">ထွက်ရန်</button>
+            <button type="button" class="btn ghost" id="refresh">Refresh</button>
+            <button type="button" class="btn ghost" id="logout">ထွက်ရန်</button>
         </div>
     </header>
 
@@ -120,7 +120,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => Math.round(n).toLocaleString();
+const fmt = (n) => Math.round(Number(n || 0)).toLocaleString();
 const sum = (rows, key) => rows.reduce((t, r) => t + Number(r[key] || 0), 0);
 const COLORS = { green: '#059669', blue: '#2563eb', amber: '#d97706', rose: '#e11d48', violet: '#7c3aed', slate: '#94a3b8' };
 const WEEKDAYS = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
@@ -181,7 +181,7 @@ async function loadData() {
 }
 
 /* ---------- Date range ---------- */
-const toISO = (d) => d.toLocaleDateString('sv-SE'); // local YYYY-MM-DD
+const toISO = (d) => d.toLocaleDateString('sv-SE');
 
 function setPreset(range) {
     const today = new Date();
@@ -200,6 +200,7 @@ document.querySelectorAll('#presets button').forEach((b) => b.addEventListener('
 }));
 
 function inRange(date) {
+    if (!date) return false;
     const s = $('start').value, e = $('end').value;
     return (!s || date >= s) && (!e || date <= e);
 }
@@ -247,8 +248,8 @@ function render() {
 function renderTrend(sales, expenses) {
     const byDate = {};
     const day = (d) => (byDate[d] ??= { rev: 0, exp: 0 });
-    sales.forEach((r) => { day(r.sale_date).rev += Number(r.dine_in) + Number(r.takeaway) + Number(r.delivery); });
-    expenses.forEach((r) => { day(r.expense_date).exp += Number(r.amount); });
+    sales.forEach((r) => { day(r.sale_date).rev += Number(r.dine_in || 0) + Number(r.takeaway || 0) + Number(r.delivery || 0); });
+    expenses.forEach((r) => { day(r.expense_date).exp += Number(r.amount || 0); });
     const dates = Object.keys(byDate).sort();
     const line = (label, color, values, fill = false) => ({
         label, data: values, borderColor: color, backgroundColor: color + '1f',
@@ -267,7 +268,7 @@ function renderTrend(sales, expenses) {
         options: {
             interaction: { mode: 'index', intersect: false },
             plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
-            scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v.toLocaleString() } } }
+            scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => Number(v).toLocaleString() } } }
         }
     });
 }
@@ -283,7 +284,7 @@ function renderChannel(sales) {
 
 function renderExpenseMix(expenses, total) {
     const byCat = {};
-    expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+    expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
     const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     drawChart('c-expense', {
         type: 'doughnut',
@@ -307,12 +308,12 @@ function renderPayment(sales) {
 function renderWeekday(sales) {
     const totals = Array(7).fill(0);
     sales.forEach((r) => {
-        totals[new Date(r.sale_date + 'T00:00:00').getDay()] += Number(r.dine_in) + Number(r.takeaway) + Number(r.delivery);
+        totals[new Date(r.sale_date + 'T00:00:00').getDay()] += Number(r.dine_in || 0) + Number(r.takeaway || 0) + Number(r.delivery || 0);
     });
     drawChart('c-weekday', {
         type: 'bar',
         data: { labels: WEEKDAYS, datasets: [{ data: totals, backgroundColor: COLORS.green, borderRadius: 6 }] },
-        options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v.toLocaleString() } } } }
+        options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => Number(v).toLocaleString() } } } }
     });
 }
 
@@ -338,3 +339,1441 @@ function renderStock() {
 </script>
 </body>
 </html>
+```[cite: 1]
+
+---
+
+### 2. `index.html` (ပြင်ဆင်ပြီး)
+
+```html
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rdemo66 — Restaurant Finance & Operations Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Questrial&display=swap" rel="stylesheet">
+    <style>
+        @font-face {font-family:"Aka10-Light";font-weight:400;font-style:normal;src:local('A ka 10'),url('https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka10-Light.ttf') format('truetype');}
+        :root {
+            --brand: #059669; --brand-soft: #ecfdf5; --ink: #0f172a; --muted: #64748b;
+            --line: #e2e8f0; --surface: #ffffff; --page: #f1f5f9;
+        }
+        body { font-family: 'Aka10-Light', 'Inter', 'Noto Sans Thai', 'Noto Sans SC', sans-serif; background: var(--page); }
+        .font-display-latin { font-family: 'Questrial', 'Inter', 'Noto Sans Thai', 'Noto Sans SC', sans-serif; }
+
+        /* Cards */
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 1px 3px rgb(15 23 42 / .06); }
+        .card-sm { padding: 1.25rem; }
+        .card-title { display: flex; align-items: center; gap: .65rem; margin-bottom: 1.25rem; font-size: 1rem; font-weight: 700; color: var(--ink); }
+        .card-title::before { content: attr(data-icon); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .65rem; background: var(--brand-soft); font-size: 1.1rem; }
+
+        /* KPI cards */
+        .kpi { position: relative; overflow: hidden; }
+        .kpi::before { content: attr(data-icon); position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .65rem; background: var(--tint); font-size: 1.1rem; }
+        .kpi-label { padding-right: 3rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
+        .kpi-sales { --tint: #d1fae5; } .kpi-expenses { --tint: #ffe4e6; } .kpi-profit { --tint: #dcfce7; } .kpi-cogs { --tint: #e0e7ff; }
+
+        /* Forms */
+        .label { display: block; margin-bottom: .35rem; font-size: .75rem; font-weight: 600; color: #475569; }
+        .field { width: 100%; padding: .6rem .75rem; font-size: .875rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: .6rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+        .field:focus { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px rgb(16 185 129 / .2); }
+        .btn { width: 100%; padding: .7rem 1rem; font-size: .875rem; font-weight: 600; color: #fff; border-radius: .6rem; transition: background .15s; }
+        .btn-primary { background: var(--brand); } .btn-primary:hover { background: #047857; }
+        .btn-dark { background: #1e293b; } .btn-dark:hover { background: #0f172a; }
+        .btn:disabled { opacity: .6; cursor: wait; }
+
+        /* Navigation pills */
+        .tab-btn { padding: .45rem .9rem; font-weight: 500; border-radius: .6rem; transition: background .15s; }
+        .tab-btn:hover { background: #1e293b; }
+        .tab-btn.is-active { background: var(--brand); }
+        .lang-btn, .lang-nav { padding: .25rem .6rem; font-size: .75rem; font-weight: 600; border-radius: .4rem; }
+        .lang-btn { background: #f1f5f9; } .lang-btn:hover { background: #e2e8f0; }
+        .lang-nav:hover { background: #334155; }
+        .lang-btn.is-active, .lang-nav.is-active { background: var(--brand); color: #fff; }
+
+        /* Tables */
+        .data-table { width: 100%; font-size: .875rem; text-align: left; }
+        .data-table thead { background: #f8fafc; color: var(--muted); font-size: .75rem; font-weight: 600; }
+        .data-table tbody tr:hover { background: #f8fafc; }
+
+        @media print { nav, #date-filter-bar, .no-print { display: none !important; } .card { box-shadow: none; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-slate-900 p-4">
+        <div class="card w-full max-w-md !p-8 shadow-xl space-y-6">
+            <div class="flex justify-center gap-1.5">
+                <button type="button" onclick="setLanguage('th')" id="lang-login-th" class="lang-btn">ไทย (TH)</button>
+                <button type="button" onclick="setLanguage('my')" id="lang-login-my" class="lang-btn is-active">မြန်မာ (MM)</button>
+                <button type="button" onclick="setLanguage('en')" id="lang-login-en" class="lang-btn">EN</button>
+                <button type="button" onclick="setLanguage('zh')" id="lang-login-zh" class="lang-btn">中文</button>
+            </div>
+            <div class="text-center">
+                <span class="font-display-latin bg-emerald-500 text-slate-900 font-bold px-3 py-1 rounded text-xs uppercase tracking-wider">rdemo66 • POS & ACC</span>
+                <h2 data-i18n="login_title" class="text-2xl font-bold text-slate-800 mt-3">စနစ်အတွင်းသို့ ဝင်ရောက်ရန်</h2>
+                <p data-i18n="login_subtitle" class="text-xs text-slate-500 mt-1">ဆိုင်ရှင် (Owner) သို့မဟုတ် ဝန်ထမ်း (Staff) အကောင့်ဖြင့် ဝင်ပါ</p>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label data-i18n="email_label" class="label">Email</label>
+                    <input type="email" id="login-email" required placeholder="owner@rdemo66.com" class="field">
+                </div>
+                <div>
+                    <label data-i18n="password_label" class="label">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="field">
+                </div>
+                <p id="login-error" class="text-xs text-rose-600 hidden"></p>
+                <button type="submit" id="login-btn" data-i18n="login_btn" class="btn btn-primary">
+                    Login ဝင်မည်
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="app-screen" class="hidden">
+        <nav class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center shadow-md sticky top-0 z-50 gap-3">
+            <div class="flex items-center space-x-3">
+                <span class="font-display-latin bg-emerald-500 text-slate-900 font-bold px-2.5 py-1 rounded text-xs">rdemo66</span>
+                <div>
+                    <h1 data-i18n="app_title" class="text-base font-bold leading-tight">Restaurant Accounting</h1>
+                    <span id="user-badge" class="text-[11px] text-emerald-400 font-medium">Role: Checking...</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+                <button type="button" onclick="switchTab('entry')" id="btn-entry" data-i18n="tab_entry" class="tab-btn is-active">စာရင်းသွင်းရန်</button>
+                <button type="button" onclick="switchTab('inventory')" id="btn-inventory" data-i18n="tab_inventory" class="tab-btn">Inventory</button>
+                <button type="button" onclick="switchTab('dashboard')" id="btn-dashboard" data-i18n="tab_dashboard" class="owner-only hidden tab-btn">Dashboard</button>
+                <button type="button" onclick="switchTab('pnl')" id="btn-pnl" data-i18n="tab_pnl" class="owner-only hidden tab-btn">P&L Report</button>
+
+                <div class="flex items-center bg-slate-800 rounded p-0.5 ml-1">
+                    <button type="button" onclick="setLanguage('th')" id="lang-nav-th" class="lang-nav">TH</button>
+                    <button type="button" onclick="setLanguage('my')" id="lang-nav-my" class="lang-nav is-active">MM</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-nav-en" class="lang-nav">EN</button>
+                    <button type="button" onclick="setLanguage('zh')" id="lang-nav-zh" class="lang-nav">中文</button>
+                </div>
+
+                <button type="button" onclick="handleLogout()" data-i18n="logout_btn" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white px-3 py-1.5 rounded font-medium ml-1 transition">Logout</button>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+
+            <!-- Telegram Quick Trigger Bar -->
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex flex-wrap justify-between items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-sky-900 text-sm">
+                    <span>📲 <strong data-i18n="tg_label">Telegram Report (rdemo66):</strong> <code>-1005937785982</code></span>
+                    <a href="https://t.me/+h0e4GsCfT7ExM2I1" target="_blank" data-i18n="tg_group_link" class="text-xs underline text-sky-700 font-medium ml-2">Open Group</a>
+                </div>
+                <button type="button" onclick="sendTelegramReport()" id="tg-btn" data-i18n="tg_send_btn" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition">
+                    Send Today's Report to Telegram
+                </button>
+            </div>
+
+            <!-- START DATE & END DATE FILTER BAR (Owner Analytics Filter) -->
+            <div id="date-filter-bar" class="owner-only hidden card card-sm flex flex-wrap justify-between items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span data-i18n="filter_label" class="text-xs font-bold uppercase tracking-wider text-slate-500">📅 Date Range Filter:</span>
+                    <div class="flex items-center gap-1.5">
+                        <label for="filter-start-date" data-i18n="start_date_label" class="text-xs font-medium text-slate-600">Start</label>
+                        <input type="date" id="filter-start-date" onchange="applyDateFilter()" class="field !w-auto !py-1.5 text-xs">
+                    </div>
+                    <span class="text-slate-400 text-xs">→</span>
+                    <div class="flex items-center gap-1.5">
+                        <label for="filter-end-date" data-i18n="end_date_label" class="text-xs font-medium text-slate-600">End</label>
+                        <input type="date" id="filter-end-date" onchange="applyDateFilter()" class="field !w-auto !py-1.5 text-xs">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setPresetRange('7d')" data-i18n="preset_7d" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">Last 7 Days</button>
+                    <button type="button" onclick="setPresetRange('month')" data-i18n="preset_month" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700">This Month</button>
+                    <button type="button" onclick="setPresetRange('all')" data-i18n="preset_all" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-700 border border-emerald-200">All Dates</button>
+                </div>
+            </div>
+
+            <!-- TAB 1: DAILY OPERATIONS ENTRY & END-OF-DAY CASH RECONCILIATION -->
+            <section id="tab-entry" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 data-i18n="sales_form_title" data-icon="🧾" class="card-title">၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန်</h3>
+                        <form id="sales-form" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label data-i18n="date_label" class="label">ရက်စွဲ</label>
+                                    <input type="date" id="sale_date" required class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="orders_label" class="label">ဘောက်ချာအရေအတွက်</label>
+                                    <input type="number" id="order_count" value="0" required class="field">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label data-i18n="dine_in_label" class="label">Dine-in</label>
+                                    <input type="number" step="0.01" id="dine_in" value="0" class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="takeaway_label" class="label">Takeaway</label>
+                                    <input type="number" step="0.01" id="takeaway" value="0" class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="delivery_label" class="label">Delivery</label>
+                                    <input type="number" step="0.01" id="delivery" value="0" class="field">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 pt-2 border-t">
+                                <div>
+                                    <label data-i18n="cash_label" class="label">Cash</label>
+                                    <input type="number" step="0.01" id="cash_amount" value="0" class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="qr_label" class="label">Bank Transfer / QR</label>
+                                    <input type="number" step="0.01" id="qr_amount" value="0" class="field">
+                                </div>
+                            </div>
+                            <button type="submit" data-i18n="save_sales_btn" class="btn btn-primary">
+                                အရောင်းစာရင်း သိမ်းဆည်းမည်
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3 data-i18n="exp_form_title" data-icon="💸" class="card-title">၂။ အသုံးစရိတ်နှင့် ဘောက်ချာဓာတ်ပုံ တင်ရန်</h3>
+                        <form id="expense-form" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label data-i18n="date_label" class="label">ရက်စွဲ</label>
+                                    <input type="date" id="expense_date" required class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="category_label" class="label">အမျိုးအစား</label>
+                                    <select id="exp_category" class="field">
+                                        <option value="Food Cost">Food Cost</option>
+                                        <option value="Supplies">Supplies</option>
+                                        <option value="Utilities">Utilities</option>
+                                        <option value="Labor">Labor</option>
+                                        <option value="Rent">Rent</option>
+                                        <option value="Marketing">Marketing</option>
+                                        <option value="Misc">Misc</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label data-i18n="desc_label" class="label">အကြောင်းအရာ</label>
+                                <input type="text" id="exp_desc" required class="field">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label data-i18n="amount_label" class="label">ငွေပမာဏ</label>
+                                    <input type="number" step="0.01" id="exp_amount" required class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="payment_label" class="label">ငွေပေးချေမှုပုံစံ</label>
+                                    <select id="exp_method" class="field">
+                                        <option value="Cash">Cash</option>
+                                        <option value="QR/Bank">QR / Bank Transfer</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-dashed border-slate-300">
+                                <label data-i18n="receipt_label" class="block text-xs font-semibold text-slate-700 mb-1">📸 ဘောက်ချာဓာတ်ပုံ ရိုက်တင်ရန်</label>
+                                <input type="file" id="receipt_file" accept="image/*" capture="environment" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                            </div>
+                            <button type="submit" id="exp-submit-btn" data-i18n="save_exp_btn" class="btn btn-dark">
+                                အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းမည်
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- END-OF-DAY CASH RECONCILIATION SECTION -->
+                <div id="cash-recon-section" class="card space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-3">
+                        <div>
+                            <h3 data-i18n="recon_title" data-icon="💵" class="card-title !mb-1">၃။ နေ့အကုန် ငွေသားစာရင်း ညှိနှိုင်းချက် (End-of-Day Cash Reconciliation)</h3>
+                            <p data-i18n="recon_subtitle" class="text-xs text-slate-500">Opening Cash + Cash Sales − Cash Expenses vs. Actual Drawer Cash</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="recon-date" data-i18n="date_label" class="text-xs font-medium text-slate-600">ရက်စွဲ</label>
+                            <input type="date" id="recon-date" onchange="calculateCashReconciliation()" class="field !w-auto !py-1.5 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="recon-opening-cash" data-i18n="recon_opening" class="label">Opening Cash</label>
+                            <input type="number" step="0.01" id="recon-opening-cash" value="0" oninput="calculateCashReconciliation()" class="field">
+                        </div>
+                        <div>
+                            <label for="recon-actual-cash" data-i18n="recon_actual" class="label">Actual Drawer Cash</label>
+                            <input type="number" step="0.01" id="recon-actual-cash" value="0" oninput="calculateCashReconciliation()" class="field">
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col justify-center">
+                            <span data-i18n="recon_expected" class="text-xs font-semibold text-slate-500 uppercase">Expected Drawer Cash</span>
+                            <span id="recon-expected-cash" class="font-display-latin text-xl font-bold text-slate-800 mt-0.5">0</span>
+                            <span class="text-[11px] text-slate-500 mt-1" id="recon-formula-breakdown">Opening (0) + Cash Sales (0) − Cash Exp (0)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+                            <p data-i18n="recon_cash_sales" class="text-xs font-semibold text-emerald-800">Cash Sales (Selected Date)</p>
+                            <p id="recon-cash-sales" class="font-display-latin text-lg font-bold text-emerald-700 mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200/70">
+                            <p data-i18n="recon_cash_exp" class="text-xs font-semibold text-rose-800">Cash Expenses (Selected Date)</p>
+                            <p id="recon-cash-expenses" class="font-display-latin text-lg font-bold text-rose-700 mt-1">0</p>
+                        </div>
+                        <div id="recon-variance-card" class="p-4 rounded-xl bg-slate-100 border border-slate-200">
+                            <p data-i18n="recon_variance" class="text-xs font-semibold text-slate-700">Variance (Actual − Expected)</p>
+                            <p id="recon-variance" class="font-display-latin text-lg font-bold text-slate-800 mt-1">0</p>
+                            <p id="recon-status-badge" class="text-xs font-semibold mt-0.5 text-slate-600">Balanced</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: EXECUTIVE DASHBOARD (Owner Only) -->
+            <section id="tab-dashboard" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="card card-sm kpi kpi-sales" data-icon="💰">
+                        <p data-i18n="kpi_sales" class="kpi-label">စုစုပေါင်း အရောင်း</p>
+                        <h2 id="kpi-sales" class="font-display-latin text-2xl font-bold text-slate-800 mt-1">0</h2>
+                        <p class="text-xs text-emerald-600 mt-2" id="kpi-orders">0 Orders</p>
+                    </div>
+                    <div class="card card-sm kpi kpi-expenses" data-icon="🧂">
+                        <p data-i18n="kpi_expenses" class="kpi-label">စုစုပေါင်း ကုန်ကျစရိတ်</p>
+                        <h2 id="kpi-expenses" class="font-display-latin text-2xl font-bold text-rose-600 mt-1">0</h2>
+                        <p data-i18n="kpi_exp_sub" class="text-xs text-slate-500 mt-2">Food Cost + OpEx</p>
+                    </div>
+                    <div class="card card-sm kpi kpi-profit" data-icon="📈">
+                        <p data-i18n="kpi_profit" class="kpi-label">အသားတင် အမြတ်</p>
+                        <h2 id="kpi-profit" class="font-display-latin text-2xl font-bold text-emerald-600 mt-1">0</h2>
+                        <p class="text-xs text-slate-500 mt-2" id="kpi-margin">Margin: 0%</p>
+                    </div>
+                    <div class="card card-sm kpi kpi-cogs" data-icon="🥘">
+                        <p data-i18n="kpi_cogs" class="kpi-label">Food Cost %</p>
+                        <h2 id="kpi-cogs" class="font-display-latin text-2xl font-bold text-indigo-600 mt-1">0%</h2>
+                        <p class="text-xs text-slate-500 mt-2">Target: 28% - 35%</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="card card-sm">
+                        <h3 data-i18n="chart_channels" data-icon="🍽️" class="card-title">အရောင်းလမ်းကြောင်းများ</h3>
+                        <canvas id="channelChart" height="220"></canvas>
+                    </div>
+                    <div class="card card-sm lg:col-span-2">
+                        <h3 data-i18n="recent_exp_title" data-icon="📋" class="card-title">အသုံးစရိတ်နှင့် ဘောက်ချာများ</h3>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_date" class="p-2.5">ရက်စွဲ</th>
+                                        <th data-i18n="th_cat" class="p-2.5">အမျိုးအစား</th>
+                                        <th data-i18n="th_desc" class="p-2.5">အကြောင်းအရာ</th>
+                                        <th data-i18n="th_receipt" class="p-2.5 text-center">ဘောက်ချာ</th>
+                                        <th data-i18n="th_amount" class="p-2.5 text-right">ပမာဏ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-expenses-table" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: P&L REPORT (Owner Only) -->
+            <section id="tab-pnl" class="tab-content hidden card">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <div>
+                        <h3 data-i18n="pnl_title" data-icon="📊" class="card-title !mb-1">အရှုံးအမြတ် အစီရင်ခံစာ (rdemo66)</h3>
+                        <p id="pnl-range-caption" class="text-xs text-slate-500"></p>
+                    </div>
+                    <button type="button" onclick="window.print()" data-i18n="print_btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded text-xs font-medium">Print / Save PDF</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="th_desc" class="p-3 text-left">အကြောင်းအရာ</th>
+                            <th data-i18n="th_amount" class="p-3 text-right">ပမာဏ</th>
+                            <th class="p-3 text-right">% of Sales</th>
+                            <th class="p-3 text-right">Benchmark</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pnl-table-body" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </section>
+
+            <!-- TAB 4: INVENTORY -->
+            <section id="tab-inventory" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-6">
+                        <!-- Add New Raw Material Item Form -->
+                        <div class="card">
+                            <h3 data-i18n="add_item_title" data-icon="📦" class="card-title">Add New Raw Material</h3>
+                            <form id="add-item-form" class="space-y-4">
+                                <div>
+                                    <label data-i18n="th_item" class="label">ပစ္စည်းအမည်</label>
+                                    <input type="text" id="new_item_name" required placeholder="e.g. Pork Belly / หมูสามชั้น" class="field">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label data-i18n="th_unit" class="label">ယူနစ်</label>
+                                        <select id="new_item_unit" required class="field">
+                                            <option value="kg">kg</option>
+                                            <option value="liter">liter</option>
+                                            <option value="pcs">pcs</option>
+                                            <option value="pack">pack</option>
+                                            <option value="bottle">bottle</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label data-i18n="unit_cost_label" class="label">Unit Cost</label>
+                                        <input type="number" step="0.01" min="0" id="new_item_cost" value="0" required class="field">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label data-i18n="th_stock" class="label">လက်ကျန်ပမာဏ</label>
+                                        <input type="number" step="0.01" min="0" id="new_item_stock" value="0" required class="field">
+                                    </div>
+                                    <div>
+                                        <label data-i18n="min_stock_label" class="label">Min Stock Level</label>
+                                        <input type="number" step="0.01" min="0" id="new_item_min" value="5" required class="field">
+                                    </div>
+                                </div>
+                                <button type="submit" id="add-item-btn" data-i18n="add_item_btn" class="btn btn-dark">
+                                    Add Item to Inventory
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Stock Movement Form (IN / OUT / WASTE) -->
+                        <div class="card">
+                            <h3 data-i18n="movement_form_title" data-icon="🔄" class="card-title">Stock-In / Usage / Wastage</h3>
+                            <form id="stock-movement-form" class="space-y-4">
+                                <div>
+                                    <label data-i18n="date_label" class="label">ရက်စွဲ</label>
+                                    <input type="date" id="mv_date" required class="field">
+                                </div>
+                                <div>
+                                    <label data-i18n="th_item" class="label">ပစ္စည်းအမည်</label>
+                                    <select id="mv_item_id" required class="field"></select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label data-i18n="mv_type_label" class="label">Movement Type</label>
+                                        <select id="mv_type" required class="field">
+                                            <option value="IN" data-i18n="mv_in">Stock-In (ဝယ်ယူ)</option>
+                                            <option value="OUT" data-i18n="mv_out">Usage (အသုံးပြု)</option>
+                                            <option value="WASTE" data-i18n="mv_waste">Wastage (အလေအလွင့်)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label data-i18n="mv_qty_label" class="label">Quantity</label>
+                                        <input type="number" step="0.01" min="0.01" id="mv_qty" required class="field">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label data-i18n="mv_reason_label" class="label">Reason / Notes</label>
+                                    <input type="text" id="mv_reason" class="field">
+                                </div>
+                                <button type="submit" id="mv-submit-btn" data-i18n="save_mv_btn" class="btn btn-primary">
+                                    Update Stock
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Current Stock Table -->
+                    <div class="card lg:col-span-2">
+                        <h3 data-i18n="inv_title" data-icon="🥬" class="card-title">ကုန်ကြမ်း လက်ကျန်စာရင်း</h3>
+                        <div class="overflow-x-auto">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_item" class="p-3">ပစ္စည်းအမည်</th>
+                                        <th data-i18n="th_unit" class="p-3">ယူနစ်</th>
+                                        <th data-i18n="unit_cost_label" class="p-3 text-right">Unit Cost</th>
+                                        <th data-i18n="th_stock" class="p-3 text-right">လက်ကျန်ပမာဏ</th>
+                                        <th data-i18n="min_stock_label" class="p-3 text-right">Min Stock</th>
+                                        <th data-i18n="th_status" class="p-3 text-center">အခြေအနေ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-table-body" class="divide-y divide-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Stock Movements Log -->
+                <div class="card">
+                    <h3 data-i18n="mv_log_title" data-icon="🕘" class="card-title">Recent Stock Movements (IN / OUT / WASTE)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th_date" class="p-2.5">ရက်စွဲ</th>
+                                    <th data-i18n="th_item" class="p-2.5">ပစ္စည်းအမည်</th>
+                                    <th data-i18n="mv_type_label" class="p-2.5">Type</th>
+                                    <th data-i18n="mv_qty_label" class="p-2.5 text-right">Quantity</th>
+                                    <th data-i18n="mv_reason_label" class="p-2.5">Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-movements-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
+        const TELEGRAM_BOT_TOKEN = '9143279856:AAHz_3J26biMUujV5OLU8MsVFPwfZWIdwR4';
+        const TELEGRAM_CHAT_ID = '-1005937785982';
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const LANGUAGE_FONT_STACKS = {
+            en: "'Questrial', 'Inter', 'Noto Sans Thai', 'Noto Sans SC', sans-serif",
+            th: "'Noto Sans Thai', 'Inter', 'Noto Sans SC', sans-serif",
+            zh: "'Noto Sans SC', 'Inter', 'Noto Sans Thai', sans-serif",
+            my: "'Aka10-Light', 'Inter', 'Noto Sans Thai', 'Noto Sans SC', sans-serif"
+        };
+
+        const I18N = {
+            my: {
+                login_title: "စနစ်အတွင်းသို့ ဝင်ရောက်ရန်",
+                login_subtitle: "ဆိုင်ရှင် (Owner) သို့မဟုတ် ဝန်ထမ်း (Staff) အကောင့်ဖြင့် ဝင်ပါ",
+                email_label: "အီးမေးလ် (Email)",
+                password_label: "စကားဝှက် (Password)",
+                login_btn: "Login ဝင်မည်",
+                app_title: "စားသောက်ဆိုင် စာရင်းအင်း",
+                tab_entry: "စာရင်းသွင်းရန်",
+                tab_inventory: "စတော့လက်ကျန်",
+                tab_dashboard: "ဒက်ရှ်ဘုတ်",
+                tab_pnl: "အရှုံးအမြတ် (P&L)",
+                logout_btn: "ထွက်ရန်",
+                tg_label: "Telegram နေ့စဉ်အချုပ် (rdemo66):",
+                tg_group_link: "Group ဖွင့်ရန်",
+                tg_send_btn: "ယနေ့ Report ကို Telegram သို့ ပို့မည်",
+                filter_label: "📅 ရက်စွဲအလိုက် စစ်ထုတ်ရန်:",
+                start_date_label: "စတင်ရက်",
+                end_date_label: "ပြီးဆုံးရက်",
+                preset_7d: "၇ ရက်အတွင်း",
+                preset_month: "ယခုလ",
+                preset_all: "ရက်စွဲအားလုံး",
+                sales_form_title: "၁။ နေ့စဉ် အရောင်းစာရင်းသွင်းရန်",
+                date_label: "ရက်စွဲ",
+                orders_label: "ဘောက်ချာအရေအတွက်",
+                dine_in_label: "ဆိုင်ထိုင် (Dine-in)",
+                takeaway_label: "ပါဆယ် (Takeaway)",
+                delivery_label: "ပို့ဆောင်ရေး (Delivery)",
+                cash_label: "ငွေသား (Cash)",
+                qr_label: "ဘဏ်လွှဲ / QR",
+                save_sales_btn: "အရောင်းစာရင်း သိမ်းဆည်းမည်",
+                exp_form_title: "၂။ အသုံးစရိတ်နှင့် ဘောက်ချာဓာတ်ပုံ တင်ရန်",
+                category_label: "အမျိုးအစား",
+                desc_label: "အကြောင်းအရာ",
+                amount_label: "ငွေပမာဏ",
+                payment_label: "ငွေပေးချေမှုပုံစံ",
+                receipt_label: "📸 ဘောက်ချာဓာတ်ပုံ ရိုက်တင်ရန်",
+                save_exp_btn: "အသုံးစရိတ်နှင့် ဘောက်ချာ သိမ်းဆည်းမည်",
+                recon_title: "၃။ နေ့အကုန် ငွေသားစာရင်း ညှိနှိုင်းချက် (End-of-Day Cash Reconciliation)",
+                recon_subtitle: "Opening Cash + Cash Sales − Cash Expenses နှင့် Drawer ထဲရှိ ငွေသားအစစ်ကို နှိုင်းယှဉ်ခြင်း",
+                recon_opening: "အဖွင့် ငွေသား (Opening Cash)",
+                recon_actual: "ကောင်တာရှိ ငွေသားအစစ် (Actual Drawer Cash)",
+                recon_expected: "ရှိရမည့် ငွေသား (Expected Cash)",
+                recon_cash_sales: "ငွေသား အရောင်း (Cash Sales)",
+                recon_cash_exp: "ငွေသား အသုံးစရိတ် (Cash Expenses)",
+                recon_variance: "ခြားနားချက် (Actual − Expected)",
+                recon_balanced: "ကိုက်ညီပါသည် (Balanced)",
+                recon_over: "ပိုနေပါသည် (Cash Over)",
+                recon_short: "လိုနေပါသည် (Cash Short)",
+                kpi_sales: "စုစုပေါင်း အရောင်း",
+                kpi_expenses: "စုစုပေါင်း ကုန်ကျစရိတ်",
+                kpi_exp_sub: "ကုန်ကြမ်း + လည်ပတ်စရိတ်",
+                kpi_profit: "အသားတင် အမြတ်",
+                kpi_cogs: "ကုန်ကြမ်းရာခိုင်နှုန်း (COGS %)",
+                chart_channels: "အရောင်းလမ်းကြောင်းများ",
+                recent_exp_title: "အသုံးစရိတ်နှင့် ဘောက်ချာများ",
+                th_date: "ရက်စွဲ",
+                th_cat: "အမျိုးအစား",
+                th_desc: "အကြောင်းအရာ",
+                th_receipt: "ဘောက်ချာ",
+                th_amount: "ပမာဏ",
+                pnl_title: "အရှုံးအမြတ် အစီရင်ခံစာ (rdemo66)",
+                print_btn: "Print / Save PDF",
+                inv_title: "ကုန်ကြမ်း လက်ကျန်စာရင်း",
+                th_item: "ပစ္စည်းအမည်",
+                th_unit: "ယူနစ်",
+                th_stock: "လက်ကျန်ပမာဏ",
+                th_status: "အခြေအနေ",
+                view_receipt: "🖼️ ကြည့်ရန်",
+                low_stock: "လက်ကျန်နည်း",
+                in_stock: "လုံလောက်",
+                all_dates_text: "ရက်စွဲအားလုံး",
+                add_item_title: "ကုန်ကြမ်းပစ္စည်းအသစ် ထည့်ရန်",
+                unit_cost_label: "တစ်ယူနစ်ဈေး",
+                min_stock_label: "အနည်းဆုံး လက်ကျန်",
+                add_item_btn: "ကုန်ကြမ်းစာရင်း ထည့်မည်",
+                movement_form_title: "စတော့ အဝင် / အသုံးပြု / အလေအလွင့်",
+                mv_type_label: "အမျိုးအစား",
+                mv_in: "Stock-In (ဝယ်ယူဖြည့်တင်း)",
+                mv_out: "Usage (အသုံးပြုထုတ်ယူ)",
+                mv_waste: "Wastage (အလေအလွင့်)",
+                mv_qty_label: "ပမာဏ",
+                mv_reason_label: "အကြောင်းအရာ / မှတ်ချက်",
+                save_mv_btn: "လက်ကျန်စတော့ ပြင်ဆင်မည်",
+                mv_log_title: "နောက်ဆုံး စတော့အဝင်အထွက် မှတ်တမ်းများ"
+            },
+            th: {
+                login_title: "เข้าสู่ระบบจัดการร้านอาหาร",
+                login_subtitle: "เข้าสู่ระบบด้วยบัญชีเจ้าของร้าน (Owner) หรือพนักงาน (Staff)",
+                email_label: "อีเมล (Email)",
+                password_label: "รหัสผ่าน (Password)",
+                login_btn: "เข้าสู่ระบบ",
+                app_title: "บัญชีและรายงานร้านอาหาร",
+                tab_entry: "บันทึกรายวัน",
+                tab_inventory: "สต็อกวัตถุดิบ",
+                tab_dashboard: "แดชบอร์ด",
+                tab_pnl: "งบกำไรขาดทุน (P&L)",
+                logout_btn: "ออกจากระบบ",
+                tg_label: "รายงานประจำวัน Telegram (rdemo66):",
+                tg_group_link: "เปิดกลุ่ม",
+                tg_send_btn: "ส่งรายงานวันนี้ไป Telegram",
+                filter_label: "📅 กรองช่วงวันที่:",
+                start_date_label: "เริ่มต้น",
+                end_date_label: "สิ้นสุด",
+                preset_7d: "7 วันล่าสุด",
+                preset_month: "เดือนนี้",
+                preset_all: "ทั้งหมด",
+                sales_form_title: "1. บันทึกยอดขายประจำวัน (Daily Sales)",
+                date_label: "วันที่",
+                orders_label: "จำนวนบิล/ออเดอร์",
+                dine_in_label: "ทานที่ร้าน (Dine-in)",
+                takeaway_label: "สั่งกลับบ้าน (Takeaway)",
+                delivery_label: "เดลิเวอรี (Delivery)",
+                cash_label: "เงินสด (Cash)",
+                qr_label: "โอนเงิน / QR",
+                save_sales_btn: "บันทึกยอดขาย",
+                exp_form_title: "2. บันทึกรายจ่ายและอัปโหลดใบเสร็จ",
+                category_label: "หมวดหมู่",
+                desc_label: "รายละเอียด",
+                amount_label: "จำนวนเงิน",
+                payment_label: "ช่องทางชำระเงิน",
+                receipt_label: "📸 ถ่ายรูปหรือเลือกไฟล์ใบเสร็จ",
+                save_exp_btn: "บันทึกรายจ่ายและใบเสร็จ",
+                recon_title: "3. กระทบยอดเงินสดสิ้นวัน (End-of-Day Cash Reconciliation)",
+                recon_subtitle: "Opening Cash + Cash Sales − Cash Expenses เทียบกับเงินสดจริงในลิ้นชัก",
+                recon_opening: "เงินสดเปิดลิ้นชัก (Opening Cash)",
+                recon_actual: "เงินสดจริงในลิ้นชัก (Actual Drawer Cash)",
+                recon_expected: "เงินสดที่ควรมี (Expected Cash)",
+                recon_cash_sales: "ยอดขายเงินสด (Cash Sales)",
+                recon_cash_exp: "รายจ่ายเงินสด (Cash Expenses)",
+                recon_variance: "ส่วนต่าง (Actual − Expected)",
+                recon_balanced: "ยอดตรงกัน (Balanced)",
+                recon_over: "เงินเกิน (Cash Over)",
+                recon_short: "เงินขาด (Cash Short)",
+                kpi_sales: "ยอดขายรวม",
+                kpi_expenses: "รายจ่ายรวม",
+                kpi_exp_sub: "ต้นทุนอาหาร + ค่าใช้จ่ายดำเนินงาน",
+                kpi_profit: "กำไรสุทธิ (Net Profit)",
+                kpi_cogs: "สัดส่วนต้นทุนวัตถุดิบ (COGS %)",
+                chart_channels: "สัดส่วนช่องทางการขาย",
+                recent_exp_title: "รายจ่ายและใบเสร็จตามช่วงวันที่",
+                th_date: "วันที่",
+                th_cat: "หมวดหมู่",
+                th_desc: "รายละเอียด",
+                th_receipt: "ใบเสร็จ",
+                th_amount: "จำนวนเงิน",
+                pnl_title: "งบกำไรขาดทุน (rdemo66)",
+                print_btn: "พิมพ์ / บันทึก PDF",
+                inv_title: "สถานะสต็อกวัตถุดิบ",
+                th_item: "รายการสินค้า",
+                th_unit: "หน่วย",
+                th_stock: "คงเหลือ",
+                th_status: "สถานะ",
+                view_receipt: "🖼️ ดูรูป",
+                low_stock: "ใกล้หมด",
+                in_stock: "ปกติ",
+                all_dates_text: "ทุกช่วงวันที่",
+                add_item_title: "เพิ่มรายการวัตถุดิบใหม่",
+                unit_cost_label: "ราคาต่อหน่วย",
+                min_stock_label: "สต็อกขั้นต่ำ",
+                add_item_btn: "เพิ่มวัตถุดิบลงสต็อก",
+                movement_form_title: "รับเข้า / เบิกใช้ / ของเสีย",
+                mv_type_label: "ประเภท",
+                mv_in: "Stock-In (รับเข้า)",
+                mv_out: "Usage (เบิกใช้)",
+                mv_waste: "Wastage (ของเสีย/สูญเสีย)",
+                mv_qty_label: "จำนวน",
+                mv_reason_label: "หมายเหตุ / สาเหตุ",
+                save_mv_btn: "อัปเดตสต็อก",
+                mv_log_title: "ประวัติการเคลื่อนไหวสต็อกล่าสุด"
+            },
+            en: {
+                login_title: "Sign In to Workspace",
+                login_subtitle: "Sign in with your Owner or Staff account",
+                email_label: "Email",
+                password_label: "Password",
+                login_btn: "Sign In",
+                app_title: "Restaurant Accounting",
+                tab_entry: "Daily Entry",
+                tab_inventory: "Inventory",
+                tab_dashboard: "Dashboard",
+                tab_pnl: "P&L Report",
+                logout_btn: "Logout",
+                tg_label: "Telegram Daily Report (rdemo66):",
+                tg_group_link: "Open Group",
+                tg_send_btn: "Send Today's Report to Telegram",
+                filter_label: "📅 Date Range Filter:",
+                start_date_label: "Start",
+                end_date_label: "End",
+                preset_7d: "Last 7 Days",
+                preset_month: "This Month",
+                preset_all: "All Dates",
+                sales_form_title: "1. Daily Sales Entry",
+                date_label: "Date",
+                orders_label: "Orders Count",
+                dine_in_label: "Dine-in",
+                takeaway_label: "Takeaway",
+                delivery_label: "Delivery",
+                cash_label: "Cash",
+                qr_label: "Bank Transfer / QR",
+                save_sales_btn: "Save Daily Sales",
+                exp_form_title: "2. Expense & Receipt Upload",
+                category_label: "Category",
+                desc_label: "Description",
+                amount_label: "Amount",
+                payment_label: "Payment Method",
+                receipt_label: "📸 Capture or Upload Receipt Photo",
+                save_exp_btn: "Save Expense & Receipt",
+                recon_title: "3. End-of-Day Cash Reconciliation",
+                recon_subtitle: "Opening Cash + Cash Sales − Cash Expenses vs. Actual Drawer Cash",
+                recon_opening: "Opening Cash",
+                recon_actual: "Actual Drawer Cash",
+                recon_expected: "Expected Drawer Cash",
+                recon_cash_sales: "Cash Sales (Selected Date)",
+                recon_cash_exp: "Cash Expenses (Selected Date)",
+                recon_variance: "Variance (Actual − Expected)",
+                recon_balanced: "Balanced",
+                recon_over: "Cash Over",
+                recon_short: "Cash Short",
+                kpi_sales: "Total Sales",
+                kpi_expenses: "Total Expenses",
+                kpi_exp_sub: "Food Cost + OpEx",
+                kpi_profit: "Net Profit",
+                kpi_cogs: "Food Cost % (COGS)",
+                chart_channels: "Sales Channels",
+                recent_exp_title: "Filtered Expenses & Receipts",
+                th_date: "Date",
+                th_cat: "Category",
+                th_desc: "Description",
+                th_receipt: "Receipt",
+                th_amount: "Amount",
+                pnl_title: "Profit & Loss Statement (rdemo66)",
+                print_btn: "Print / Save PDF",
+                inv_title: "Inventory Stock Status",
+                th_item: "Item Name",
+                th_unit: "Unit",
+                th_stock: "Current Stock",
+                th_status: "Status",
+                view_receipt: "🖼️ View",
+                low_stock: "Low Stock",
+                in_stock: "In Stock",
+                all_dates_text: "All Dates",
+                add_item_title: "Add New Raw Material",
+                unit_cost_label: "Unit Cost",
+                min_stock_label: "Min Stock Level",
+                add_item_btn: "Add Item to Inventory",
+                movement_form_title: "Stock-In / Usage / Wastage",
+                mv_type_label: "Type",
+                mv_in: "Stock-In (Purchase)",
+                mv_out: "Usage (Consumption)",
+                mv_waste: "Wastage",
+                mv_qty_label: "Quantity",
+                mv_reason_label: "Reason / Notes",
+                save_mv_btn: "Update Stock",
+                mv_log_title: "Recent Stock Movements"
+            },
+            zh: {
+                login_title: "登录餐厅财务系统",
+                login_subtitle: "请使用老板 (Owner) 或员工 (Staff) 账号登录",
+                email_label: "邮箱 (Email)",
+                password_label: "密码 (Password)",
+                login_btn: "登录",
+                app_title: "餐厅账目与报表",
+                tab_entry: "每日录入",
+                tab_inventory: "库存管理",
+                tab_dashboard: "仪表盘",
+                tab_pnl: "损益表 (P&L)",
+                logout_btn: "退出",
+                tg_label: "Telegram 日报 (rdemo66):",
+                tg_group_link: "打开群组",
+                tg_send_btn: "发送今日报表到 Telegram",
+                filter_label: "📅 日期范围筛选:",
+                start_date_label: "开始",
+                end_date_label: "结束",
+                preset_7d: "近7天",
+                preset_month: "本月",
+                preset_all: "全部日期",
+                sales_form_title: "1. 每日销售录入 (Daily Sales)",
+                date_label: "日期",
+                orders_label: "订单数量",
+                dine_in_label: "堂食 (Dine-in)",
+                takeaway_label: "外带 (Takeaway)",
+                delivery_label: "外卖 (Delivery)",
+                cash_label: "现金 (Cash)",
+                qr_label: "转账 / 二维码",
+                save_sales_btn: "保存销售记录",
+                exp_form_title: "2. 支出录入与上传收据",
+                category_label: "类别",
+                desc_label: "说明",
+                amount_label: "金额",
+                payment_label: "支付方式",
+                receipt_label: "📸 拍照或上传收据图片",
+                save_exp_btn: "保存支出与收据",
+                recon_title: "3. 日终现金盘点对账 (End-of-Day Cash Reconciliation)",
+                recon_subtitle: "期初现金 + 现金销售 − 现金支出 对比 实际抽屉现金",
+                recon_opening: "期初现金 (Opening Cash)",
+                recon_actual: "实际抽屉现金 (Actual Drawer Cash)",
+                recon_expected: "应有现金 (Expected Cash)",
+                recon_cash_sales: "现金销售 (所选日期)",
+                recon_cash_exp: "现金支出 (所选日期)",
+                recon_variance: "差异 (Actual − Expected)",
+                recon_balanced: "账实相符 (Balanced)",
+                recon_over: "长款/现金多出 (Cash Over)",
+                recon_short: "短款/现金短少 (Cash Short)",
+                kpi_sales: "总销售额",
+                kpi_expenses: "总支出",
+                kpi_exp_sub: "食材成本 + 运营费用",
+                kpi_profit: "净利润",
+                kpi_cogs: "食材成本率 (COGS %)",
+                chart_channels: "销售渠道占比",
+                recent_exp_title: "筛选范围内的支出与收据",
+                th_date: "日期",
+                th_cat: "类别",
+                th_desc: "说明",
+                th_receipt: "收据",
+                th_amount: "金额",
+                pnl_title: "损益表 (rdemo66)",
+                print_btn: "打印 / 保存 PDF",
+                inv_title: "原材料库存状态",
+                th_item: "商品名称",
+                th_unit: "单位",
+                th_stock: "当前库存",
+                th_status: "状态",
+                view_receipt: "🖼️ 查看",
+                low_stock: "库存不足",
+                in_stock: "充足",
+                all_dates_text: "全部日期",
+                add_item_title: "添加新原材料",
+                unit_cost_label: "单价",
+                min_stock_label: "最低库存预警",
+                add_item_btn: "添加到库存",
+                movement_form_title: "入库 / 领用 / 损耗",
+                mv_type_label: "类型",
+                mv_in: "Stock-In (采购入库)",
+                mv_out: "Usage (领用消耗)",
+                mv_waste: "Wastage (报损浪费)",
+                mv_qty_label: "数量",
+                mv_reason_label: "原因 / 备注",
+                save_mv_btn: "更新库存",
+                mv_log_title: "最近库存变动记录"
+            }
+        };
+
+        let currentLang = localStorage.getItem('rdemo66_lang') || 'my';
+        let currentUserRole = 'staff';
+        let channelChartInstance = null;
+        let allSales = [];
+        let allExpenses = [];
+        let allInventory = [];
+        let allMovements = [];
+
+        const today = new Date().toLocaleDateString('sv-SE');
+        document.getElementById('sale_date').value = today;
+        document.getElementById('expense_date').value = today;
+        document.getElementById('mv_date').value = today;
+        document.getElementById('recon-date').value = today;
+
+        setPresetRange('month', false);
+
+        function calculateCashReconciliation() {
+            const dict = I18N[currentLang] || I18N.my;
+            const targetDate = document.getElementById('recon-date').value || today;
+            const openingCash = Number(document.getElementById('recon-opening-cash').value) || 0;
+            const actualCash = Number(document.getElementById('recon-actual-cash').value) || 0;
+
+            const daySales = allSales.filter(s => s.sale_date === targetDate);
+            const dayCashExpenses = allExpenses.filter(e =>
+                e.expense_date === targetDate &&
+                String(e.payment_method || '').toLowerCase() === 'cash'
+            );
+
+            const cashSales = daySales.reduce((sum, s) => sum + (Number(s.cash_amount) || 0), 0);
+            const cashExpenses = dayCashExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const expectedCash = openingCash + cashSales - cashExpenses;
+            const variance = actualCash - expectedCash;
+
+            document.getElementById('recon-cash-sales').innerText = cashSales.toLocaleString();
+            document.getElementById('recon-cash-expenses').innerText = cashExpenses.toLocaleString();
+            document.getElementById('recon-expected-cash').innerText = expectedCash.toLocaleString();
+            document.getElementById('recon-formula-breakdown').innerText =
+                `Opening (${openingCash.toLocaleString()}) + Cash Sales (${cashSales.toLocaleString()}) − Cash Exp (${cashExpenses.toLocaleString()})`;
+
+            const varianceEl = document.getElementById('recon-variance');
+            const statusEl = document.getElementById('recon-status-badge');
+            const cardEl = document.getElementById('recon-variance-card');
+
+            const sign = variance > 0 ? '+' : '';
+            varianceEl.innerText = `${sign}${variance.toLocaleString()}`;
+
+            if (Math.abs(variance) < 0.005) {
+                statusEl.innerText = dict.recon_balanced;
+                statusEl.className = 'text-xs font-semibold mt-0.5 text-emerald-700';
+                varianceEl.className = 'font-display-latin text-lg font-bold text-emerald-700 mt-1';
+                cardEl.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200';
+            } else if (variance > 0) {
+                statusEl.innerText = dict.recon_over;
+                statusEl.className = 'text-xs font-semibold mt-0.5 text-sky-700';
+                varianceEl.className = 'font-display-latin text-lg font-bold text-sky-700 mt-1';
+                cardEl.className = 'p-4 rounded-xl bg-sky-50 border border-sky-200';
+            } else {
+                statusEl.innerText = dict.recon_short;
+                statusEl.className = 'text-xs font-semibold mt-0.5 text-rose-700';
+                varianceEl.className = 'font-display-latin text-lg font-bold text-rose-700 mt-1';
+                cardEl.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200';
+            }
+        }
+
+        function applyLanguageFont(lang) {
+            const stack = LANGUAGE_FONT_STACKS[lang] || LANGUAGE_FONT_STACKS.my;
+            document.body.style.fontFamily = stack;
+            document.querySelectorAll('.font-display-latin').forEach(el => {
+                el.style.fontFamily = lang === 'en' ? "'Questrial', " + stack : stack;
+            });
+        }
+
+        function setPresetRange(preset, shouldApply = true) {
+            const startInput = document.getElementById('filter-start-date');
+            const endInput = document.getElementById('filter-end-date');
+            const now = new Date();
+
+            if (preset === 'all') {
+                startInput.value = '';
+                endInput.value = '';
+            } else if (preset === '7d') {
+                const d = new Date(now);
+                d.setDate(now.getDate() - 6);
+                startInput.value = d.toLocaleDateString('sv-SE');
+                endInput.value = today;
+            } else if (preset === 'month') {
+                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+                startInput.value = firstDay.toLocaleDateString('sv-SE');
+                endInput.value = today;
+            }
+
+            if (shouldApply) applyDateFilter();
+        }
+
+        function filterByDateRange(rows, dateField) {
+            const startVal = document.getElementById('filter-start-date').value;
+            const endVal = document.getElementById('filter-end-date').value;
+
+            return rows.filter(row => {
+                const d = row[dateField];
+                if (!d) return false;
+                if (startVal && d < startVal) return false;
+                if (endVal && d > endVal) return false;
+                return true;
+            });
+        }
+
+        function applyDateFilter() {
+            if (currentUserRole === 'owner') {
+                const filteredSales = filterByDateRange(allSales, 'sale_date');
+                const filteredExpenses = filterByDateRange(allExpenses, 'expense_date');
+                renderDashboardAndPnL(filteredSales, filteredExpenses);
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('rdemo66_lang', lang);
+            document.documentElement.lang = lang;
+            applyLanguageFont(lang);
+
+            const dict = I18N[lang] || I18N.my;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            ['th', 'my', 'en', 'zh'].forEach(code => {
+                ['login', 'nav'].forEach(prefix => {
+                    document.getElementById(`lang-${prefix}-${code}`)?.classList.toggle('is-active', code === lang);
+                });
+            });
+
+            applyDateFilter();
+            calculateCashReconciliation();
+            renderInventory(allInventory);
+            renderStockMovements(allMovements);
+        }
+
+        async function checkAuthSession() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                await setupUserRoleAndUI(session.user);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('app-screen').classList.add('hidden');
+            }
+            setLanguage(currentLang);
+        }
+
+        async function setupUserRoleAndUI(user) {
+            const { data: roleData } = await supabaseClient
+                .from('user_roles')
+                .select('role')
+                .eq('user_id', user.id)
+                .single();
+
+            currentUserRole = roleData ? roleData.role : 'staff';
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('user-badge').innerText = `${user.email} (${currentUserRole.toUpperCase()})`;
+
+            if (currentUserRole === 'owner') {
+                document.querySelectorAll('.owner-only').forEach(el => el.classList.remove('hidden'));
+                switchTab('dashboard');
+            } else {
+                document.querySelectorAll('.owner-only').forEach(el => el.classList.add('hidden'));
+                switchTab('entry');
+            }
+
+            await loadAllData();
+            setLanguage(currentLang);
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            const errEl = document.getElementById('login-error');
+            btn.disabled = true;
+            errEl.classList.add('hidden');
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            btn.disabled = false;
+            setLanguage(currentLang);
+
+            if (error) {
+                errEl.innerText = error.message;
+                errEl.classList.remove('hidden');
+            } else {
+                await setupUserRoleAndUI(data.user);
+            }
+        });
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            window.location.reload();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('is-active'));
+            document.getElementById(`btn-${tabName}`).classList.add('is-active');
+        }
+
+        document.getElementById('expense-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('exp-submit-btn');
+            submitBtn.disabled = true;
+
+            let uploadedReceiptUrl = null;
+            const fileInput = document.getElementById('receipt_file');
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileExt = file.name.split('.').pop();
+                const fileName = `rdemo66_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+
+                const { error: uploadError } = await supabaseClient.storage
+                    .from('receipts')
+                    .upload(fileName, file);
+
+                if (uploadError) {
+                    alert('Upload error: ' + uploadError.message);
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                const { data: publicUrlData } = supabaseClient.storage.from('receipts').getPublicUrl(fileName);
+                uploadedReceiptUrl = publicUrlData.publicUrl;
+            }
+
+            const payload = {
+                expense_date: document.getElementById('expense_date').value,
+                category: document.getElementById('exp_category').value,
+                description: document.getElementById('exp_desc').value,
+                amount: Number(document.getElementById('exp_amount').value),
+                payment_method: document.getElementById('exp_method').value,
+                receipt_url: uploadedReceiptUrl
+            };
+
+            const { error } = await supabaseClient.from('expenses').insert([payload]);
+            submitBtn.disabled = false;
+
+            if (error) {
+                alert('Error: ' + error.message);
+            } else {
+                alert('Saved!');
+                e.target.reset();
+                document.getElementById('expense_date').value = today;
+                loadAllData();
+            }
+        });
+
+        document.getElementById('add-item-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('add-item-btn');
+            btn.disabled = true;
+
+            try {
+                const payload = {
+                    item_name: document.getElementById('new_item_name').value.trim(),
+                    unit: document.getElementById('new_item_unit').value,
+                    unit_cost: Number(document.getElementById('new_item_cost').value),
+                    current_stock: Number(document.getElementById('new_item_stock').value),
+                    min_stock_level: Number(document.getElementById('new_item_min').value),
+                    updated_at: new Date().toISOString()
+                };
+
+                const { error } = await supabaseClient.from('inventory_items').insert([payload]);
+                if (error) throw error;
+
+                alert('Item added!');
+                e.target.reset();
+                document.getElementById('new_item_cost').value = '0';
+                document.getElementById('new_item_stock').value = '0';
+                document.getElementById('new_item_min').value = '5';
+                await loadAllData();
+            } catch (err) {
+                alert('Add item error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('stock-movement-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('mv-submit-btn');
+            btn.disabled = true;
+
+            try {
+                const itemId = document.getElementById('mv_item_id').value;
+                const mvType = document.getElementById('mv_type').value;
+                const qty = Number(document.getElementById('mv_qty').value);
+                const mvDate = document.getElementById('mv_date').value;
+                const reason = document.getElementById('mv_reason').value.trim();
+
+                const targetItem = allInventory.find(i => i.id === itemId);
+                if (!targetItem) throw new Error('Item not found');
+
+                const currentStock = Number(targetItem.current_stock);
+                const newStock = mvType === 'IN'
+                    ? Number((currentStock + qty).toFixed(2))
+                    : Number((currentStock - qty).toFixed(2));
+
+                if (newStock < 0) {
+                    throw new Error(`Insufficient stock (${currentStock} ${targetItem.unit})`);
+                }
+
+                const { error: mvError } = await supabaseClient.from('stock_movements').insert([{
+                    movement_date: mvDate,
+                    item_id: itemId,
+                    movement_type: mvType,
+                    quantity: qty,
+                    unit_cost: Number(targetItem.unit_cost || 0),
+                    reason: reason || null
+                }]);
+                if (mvError && !mvError.message.includes('stock_movements')) {
+                    throw mvError;
+                }
+
+                const { error: updError } = await supabaseClient
+                    .from('inventory_items')
+                    .update({ current_stock: newStock, updated_at: new Date().toISOString() })
+                    .eq('id', itemId);
+
+                if (updError) throw updError;
+
+                alert('Stock updated!');
+                e.target.reset();
+                document.getElementById('mv_date').value = today;
+                await loadAllData();
+            } catch (err) {
+                alert('Stock update error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        async function sendTelegramReport() {
+            const btn = document.getElementById('tg-btn');
+            btn.disabled = true;
+
+            try {
+                const { error: fnError } = await supabaseClient.functions.invoke('telegram-daily-report', {
+                    body: { report_date: today }
+                });
+
+                if (!fnError) {
+                    alert('Sent to Telegram (-1005937785982)!');
+                    return;
+                }
+
+                const daySales = allSales.filter(s => s.sale_date === today);
+                const dayExpenses = allExpenses.filter(e => e.expense_date === today);
+
+                let dineIn = 0, takeaway = 0, delivery = 0, cash = 0, qr = 0, orders = 0;
+                daySales.forEach(s => {
+                    dineIn += Number(s.dine_in);
+                    takeaway += Number(s.takeaway);
+                    delivery += Number(s.delivery);
+                    cash += Number(s.cash_amount);
+                    qr += Number(s.qr_amount);
+                    orders += Number(s.order_count);
+                });
+                const totalSales = dineIn + takeaway + delivery;
+                const totalExpenses = dayExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
+                const netProfit = totalSales - totalExpenses;
+
+                const text = `📊 *Daily Report — rdemo66 (${today})*\n\n` +
+                    `💰 *Total Sales:* ${totalSales.toLocaleString()} (${orders} Orders)\n` +
+                    `   • Dine-in: ${dineIn.toLocaleString()}\n` +
+                    `   • Takeaway: ${takeaway.toLocaleString()}\n` +
+                    `   • Delivery: ${delivery.toLocaleString()}\n\n` +
+                    `💳 *Cash:* ${cash.toLocaleString()} | *QR:* ${qr.toLocaleString()}\n` +
+                    `💸 *Expenses:* ${totalExpenses.toLocaleString()}\n` +
+                    `📈 *Net:* *${netProfit.toLocaleString()}*`;
+
+                const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'Markdown' })
+                });
+                const result = await res.json();
+                if (!result.ok) throw new Error(result.description);
+
+                alert('Sent to Telegram (-1005937785982)!');
+            } catch (err) {
+                alert('Telegram error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function loadAllData() {
+            const [salesRes, expensesRes, inventoryRes, movementsRes] = await Promise.all([
+                supabaseClient.from('daily_sales').select('*').order('sale_date', { ascending: false }),
+                supabaseClient.from('expenses').select('*').order('expense_date', { ascending: false }),
+                supabaseClient.from('inventory_items').select('*').order('item_name'),
+                supabaseClient.from('stock_movements').select('*').order('created_at', { ascending: false }).limit(20)
+            ]);
+
+            allSales = salesRes.data || [];
+            allExpenses = expensesRes.data || [];
+            allInventory = inventoryRes.data || [];
+            allMovements = movementsRes.data || [];
+
+            populateInventorySelect(allInventory);
+            applyDateFilter();
+            calculateCashReconciliation();
+            renderInventory(allInventory);
+            renderStockMovements(allMovements);
+        }
+
+        function populateInventorySelect(items) {
+            const select = document.getElementById('mv_item_id');
+            const prevVal = select.value;
+            select.innerHTML = items.map(i =>
+                `<option value="${i.id}">${i.item_name} (${i.current_stock} ${i.unit})</option>`
+            ).join('');
+            if (prevVal && items.some(i => i.id === prevVal)) select.value = prevVal;
+        }
+
+        function renderDashboardAndPnL(sales, expenses) {
+            const dict = I18N[currentLang] || I18N.my;
+            const startVal = document.getElementById('filter-start-date').value;
+            const endVal = document.getElementById('filter-end-date').value;
+            const rangeText = (!startVal && !endVal)
+                ? dict.all_dates_text
+                : `${startVal || '...'} → ${endVal || '...'}`;
+            document.getElementById('pnl-range-caption').textContent = rangeText;
+
+            let totalDineIn = 0, totalTakeaway = 0, totalDelivery = 0, totalOrders = 0;
+            sales.forEach(s => {
+                totalDineIn += Number(s.dine_in);
+                totalTakeaway += Number(s.takeaway);
+                totalDelivery += Number(s.delivery);
+                totalOrders += Number(s.order_count);
+            });
+            const totalRevenue = totalDineIn + totalTakeaway + totalDelivery;
+
+            const catTotals = { 'Food Cost': 0, 'Labor': 0, 'Rent': 0, 'Utilities': 0, 'Supplies': 0, 'Marketing': 0, 'Misc': 0 };
+            let totalExpenses = 0;
+            expenses.forEach(e => {
+                const amt = Number(e.amount);
+                totalExpenses += amt;
+                if (catTotals[e.category] !== undefined) catTotals[e.category] += amt;
+                else catTotals['Misc'] += amt;
+            });
+
+            const cogs = catTotals['Food Cost'];
+            const grossProfit = totalRevenue - cogs;
+            const netProfit = totalRevenue - totalExpenses;
+            const netMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
+            const cogsPercent = totalRevenue > 0 ? ((cogs / totalRevenue) * 100).toFixed(1) : 0;
+
+            document.getElementById('kpi-sales').innerText = totalRevenue.toLocaleString();
+            document.getElementById('kpi-orders').innerText = `${totalOrders} Orders`;
+            document.getElementById('kpi-expenses').innerText = totalExpenses.toLocaleString();
+            document.getElementById('kpi-profit').innerText = netProfit.toLocaleString();
+            document.getElementById('kpi-margin').innerText = `Margin: ${netMargin}%`;
+            document.getElementById('kpi-cogs').innerText = `${cogsPercent}%`;
+
+            document.getElementById('recent-expenses-table').innerHTML = expenses.slice(0, 10).map(e => `
+                <tr>
+                    <td class="p-2.5 text-slate-500">${e.expense_date}</td>
+                    <td class="p-2.5"><span class="bg-slate-100 px-2 py-0.5 rounded text-xs font-medium">${e.category}</span></td>
+                    <td class="p-2.5">${e.description}</td>
+                    <td class="p-2.5 text-center">
+                        ${e.receipt_url
+                            ? `<a href="${e.receipt_url}" target="_blank" class="text-sky-600 hover:underline text-xs font-semibold">${dict.view_receipt}</a>`
+                            : '<span class="text-slate-300 text-xs">-</span>'}
+                    </td>
+                    <td class="p-2.5 text-right font-semibold text-rose-600">${Number(e.amount).toLocaleString()}</td>
+                </tr>
+            `).join('');
+
+            const pct = (val) => totalRevenue > 0 ? ((val / totalRevenue) * 100).toFixed(1) + '%' : '0%';
+            document.getElementById('pnl-table-body').innerHTML = `
+                <tr class="font-bold bg-slate-50"><td class="p-3">Total Revenue</td><td class="p-3 text-right">${totalRevenue.toLocaleString()}</td><td class="p-3 text-right">100%</td><td class="p-3 text-right">-</td></tr>
+                <tr><td class="p-3 pl-6 text-rose-600">(-) COGS / Food Cost</td><td class="p-3 text-right text-rose-600">(${cogs.toLocaleString()})</td><td class="p-3 text-right">${pct(cogs)}</td><td class="p-3 text-right text-slate-400">28% - 35%</td></tr>
+                <tr class="font-bold bg-emerald-50/50"><td class="p-3">Gross Profit</td><td class="p-3 text-right">${grossProfit.toLocaleString()}</td><td class="p-3 text-right">${pct(grossProfit)}</td><td class="p-3 text-right text-slate-400">65% - 72%</td></tr>
+                <tr><td class="p-3 pl-6">Labor Cost</td><td class="p-3 text-right">${catTotals['Labor'].toLocaleString()}</td><td class="p-3 text-right">${pct(catTotals['Labor'])}</td><td class="p-3 text-right text-slate-400">20% - 30%</td></tr>
+                <tr><td class="p-3 pl-6">Rent</td><td class="p-3 text-right">${catTotals['Rent'].toLocaleString()}</td><td class="p-3 text-right">${pct(catTotals['Rent'])}</td><td class="p-3 text-right text-slate-400">less than 10%</td></tr>
+                <tr><td class="p-3 pl-6">Utilities</td><td class="p-3 text-right">${catTotals['Utilities'].toLocaleString()}</td><td class="p-3 text-right">${pct(catTotals['Utilities'])}</td><td class="p-3 text-right text-slate-400">3% - 5%</td></tr>
+                <tr><td class="p-3 pl-6">Supplies & Misc</td><td class="p-3 text-right">${(catTotals['Supplies'] + catTotals['Marketing'] + catTotals['Misc']).toLocaleString()}</td><td class="p-3 text-right">${pct(catTotals['Supplies'] + catTotals['Marketing'] + catTotals['Misc'])}</td><td class="p-3 text-right text-slate-400">4% - 8%</td></tr>
+                <tr class="font-bold text-base bg-slate-900 text-white"><td class="p-3">Net Profit</td><td class="p-3 text-right text-emerald-400">${netProfit.toLocaleString()}</td><td class="p-3 text-right">${pct(netProfit)}</td><td class="p-3 text-right text-slate-300">15% - 25%+</td></tr>
+            `;
+
+            const ctx = document.getElementById('channelChart').getContext('2d');
+            if (channelChartInstance) channelChartInstance.destroy();
+            channelChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Dine-in', 'Takeaway', 'Delivery'],
+                    datasets: [{ data: [totalDineIn, totalTakeaway, totalDelivery], backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'] }]
+                }
+            });
+        }
+
+        function renderInventory(items) {
+            const dict = I18N[currentLang] || I18N.my;
+            document.getElementById('inventory-table-body').innerHTML = items.map(item => {
+                const isLow = Number(item.current_stock) <= Number(item.min_stock_level);
+                return `
+                    <tr>
+                        <td class="p-3 font-medium">${item.item_name}</td>
+                        <td class="p-3 text-slate-500">${item.unit}</td>
+                        <td class="p-3 text-right text-slate-600">${Number(item.unit_cost || 0).toLocaleString()}</td>
+                        <td class="p-3 text-right font-bold">${item.current_stock}</td>
+                        <td class="p-3 text-right text-slate-500">${item.min_stock_level}</td>
+                        <td class="p-3 text-center">
+                            ${isLow
+                                ? `<span class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full text-xs font-semibold">${dict.low_stock}</span>`
+                                : `<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">${dict.in_stock}</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderStockMovements(movements) {
+            const itemMap = new Map(allInventory.map(i => [i.id, i]));
+            const badgeStyle = {
+                IN: 'bg-emerald-100 text-emerald-700',
+                OUT: 'bg-amber-100 text-amber-700',
+                WASTE: 'bg-rose-100 text-rose-700'
+            };
+            document.getElementById('stock-movements-body').innerHTML = movements.map(m => {
+                const item = itemMap.get(m.item_id);
+                const label = item ? `${item.item_name} (${item.unit})` : m.item_id;
+                const sign = m.movement_type === 'IN' ? '+' : '-';
+                return `
+                    <tr>
+                        <td class="p-2.5 text-slate-500">${m.movement_date}</td>
+                        <td class="p-2.5 font-medium">${label}</td>
+                        <td class="p-2.5"><span class="${badgeStyle[m.movement_type] || 'bg-slate-100 text-slate-700'} px-2 py-0.5 rounded text-xs font-semibold">${m.movement_type}</span></td>
+                        <td class="p-2.5 text-right font-bold">${sign}${Number(m.quantity)}</td>
+                        <td class="p-2.5 text-slate-600">${m.reason || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('sales-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                sale_date: document.getElementById('sale_date').value,
+                order_count: Number(document.getElementById('order_count').value),
+                dine_in: Number(document.getElementById('dine_in').value),
+                takeaway: Number(document.getElementById('takeaway').value),
+                delivery: Number(document.getElementById('delivery').value),
+                cash_amount: Number(document.getElementById('cash_amount').value),
+                qr_amount: Number(document.getElementById('qr_amount').value)
+            };
+            const { error } = await supabaseClient.from('daily_sales').insert([payload]);
+            if (error) alert('Error: ' + error.message);
+            else {
+                alert('Saved!');
+                e.target.reset();
+                document.getElementById('sale_date').value = today;
+                loadAllData();
+            }
+        });
+
+        checkAuthSession();
+    </script>
+</body>
+</html>
+```[cite: 2]
+
+<ElicitationsGroup message="နောက်ထပ် ဘယ်အပိုင်းကို ထပ်ပြင်ချင်ပါသလဲ —">
+  <Elicitation label="Save cash reconciliation to Supabase" query="Add a save button and Supabase table logic in index.html to persist daily opening cash, actual drawer cash, expected cash, and variance."/>
+  <Elicitation label="Add Excel (.xlsx) export to admin and index" query="Add Excel (.xlsx) export functionality using SheetJS to admin.html and index.html for sales, expenses, and P&L reports."/>
+  <Elicitation label="Fix Burmese font rendering on mobile" query="Check and improve Burmese font rendering and fallback in admin.html and index.html across Android and iOS browsers."/>
+</ElicitationsGroup>
