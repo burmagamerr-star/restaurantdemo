@@ -10,13 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
+    @font-face {font-family:"Aka10-Light";font-weight:400;font-style:normal;src:local('A ka 10'),url('https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka10-Light.ttf') format('truetype');}
     :root {
         --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --page: #f4f6fa; --card: #fff;
         --green: #059669; --blue: #2563eb; --amber: #d97706; --rose: #e11d48; --violet: #7c3aed; --slate: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; }
-    body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.6; }
+    body { font-family: 'Aka10-Light', 'Inter', 'Noto Sans Myanmar', sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.6; }
     button, input { font: inherit; }
+    strong, h1, h2 { font-weight: 600; }
     .hidden { display: none !important; }
 
     /* Login */
@@ -123,7 +125,7 @@ const sum = (rows, key) => rows.reduce((t, r) => t + Number(r[key] || 0), 0);
 const COLORS = { green: '#059669', blue: '#2563eb', amber: '#d97706', rose: '#e11d48', violet: '#7c3aed', slate: '#94a3b8' };
 const WEEKDAYS = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
 
-Chart.defaults.font.family = "'Inter', 'Noto Sans Myanmar', sans-serif";
+Chart.defaults.font.family = "'Aka10-Light', 'Inter', 'Noto Sans Myanmar', sans-serif";
 Chart.defaults.color = '#64748b';
 Chart.defaults.maintainAspectRatio = false;
 
