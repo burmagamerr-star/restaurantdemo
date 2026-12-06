@@ -3,598 +3,1297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rdemo66 — POS Catalog & Promotions Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <title>Item · Category · Promotion Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @font-face {
-      font-family: "Aka10-Light";
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-      src: local('A ka 10'), url('https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka10-Light.ttf') format('truetype');
+    :root {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --dark: #1e293b;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
-    html, body, button, input, select, textarea, div, span, p, a, h1, h2, h3, h4, label, table, th, td {
-      font-family: 'Aka10-Light', 'Inter', 'Noto Sans Myanmar', sans-serif;
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #141b24;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .brand-sub.connected {
+      color: #4ade80;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+
+    .btn-ghost {
+      background: #273244;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .btn-ghost:hover { background: #334155; }
+
+    .btn-green {
+      background: #059669;
+      color: #fff;
+    }
+    .btn-green:hover { background: #047857; }
+
+    .btn-amber {
+      background: #d97706;
+      color: #fff;
+    }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-dark {
+      background: var(--dark);
+      color: #fff;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .btn-dark:hover { background: #0f172a; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-edit {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .btn-delete {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-soft-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1220px;
+      margin: 22px auto;
+      padding: 0 18px 48px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #fff;
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    /* Grid Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .check-row input { width: auto; }
+
+    /* Table */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      max-width: 240px;
+      padding: 8px 12px !important;
+      font-size: 13px !important;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .pill-sub {
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 6px;
+    }
+
+    .status-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-off {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .price-val {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-pane { display: none; }
+    .section-pane.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body>
 
   <!-- Top Bar -->
-  <header class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow">
-    <div class="flex items-center gap-3">
-      <span class="bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded-md text-xs sm:text-sm">rdemo66</span>
+  <header class="topbar">
+    <div class="brand-left">
+      <span class="brand-badge">rdemo66</span>
       <div>
-        <h1 class="text-sm sm:text-base font-bold leading-tight">Item · Category · Promotion Admin</h1>
-        <p id="connStatus" class="text-[11px] text-emerald-400">Supabase: Connecting...</p>
+        <h1 class="brand-title">Item · Category · Promotion Admin</h1>
+        <p id="supabaseStatus" class="brand-sub">Supabase: Connecting...</p>
       </div>
     </div>
-
-    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-      <button type="button" onclick="openConfigModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
-        ⚙️ Supabase Key
-      </button>
-      <a href="pos.html" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg">
-        ← POS Screen
-      </a>
-      <a href="admin.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg">
-        Finance Dashboard →
-      </a>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost" onclick="openConfigModal()">⚙ Supabase Key</button>
+      <a href="pos.html" class="btn btn-green">← POS Screen</a>
+      <a href="finance.html" class="btn btn-amber">Finance Dashboard →</a>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
-
-    <!-- Section Tabs -->
-    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit shadow-sm">
-      <button type="button" id="tab-btn-items" onclick="switchSection('items')" class="sec-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white">
-        🍽️ Items (မီနူးပစ္စည်းများ)
+  <main class="container">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="items" onclick="switchTab('items')">
+        🍽 Items (မီနူးပစ္စည်းများ)
       </button>
-      <button type="button" id="tab-btn-categories" onclick="switchSection('categories')" class="sec-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">
-        🗂️ Categories (အမျိုးအစားများ)
+      <button type="button" class="tab-btn" data-tab="categories" onclick="switchTab('categories')">
+        📁 Categories &amp; Sub-categories
       </button>
-      <button type="button" id="tab-btn-promotions" onclick="switchSection('promotions')" class="sec-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100">
-        🏷️ Promotions (ပရိုမိုးရှင်းများ)
+      <button type="button" class="tab-btn" data-tab="promotions" onclick="switchTab('promotions')">
+        🏷 Promotions (ပရိုမိုးရှင်းများ)
       </button>
     </div>
 
-    <!-- ==================== 1. ITEMS SECTION ==================== -->
-    <section id="sec-items" class="sec-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="itemFormTitle" class="font-bold text-base text-slate-900">Item အသစ်ထည့်ရန်</h2>
-          <button type="button" onclick="resetItemForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset</button>
-        </div>
-        <form id="itemForm" class="space-y-3.5">
-          <input type="hidden" id="item_id" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ပစ္စည်းအမည် (Item Name)</label>
-            <input type="text" id="item_name" required placeholder="ဥပမာ - ผัดกะเพราหมูกรอบ" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
+    <!-- TAB 1: ITEMS -->
+    <section id="tab-items" class="section-pane active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="itemFormTitle" class="card-title">Item အသစ်ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetItemForm()">Reset</button>
           </div>
+          <form id="itemForm" onsubmit="handleItemSubmit(event)">
+            <input type="hidden" id="itemEditId" />
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-              <select id="item_category" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
+            <div class="form-group">
+              <label for="itemName">ပစ္စည်းအမည် (Item Name)</label>
+              <input type="text" id="itemName" placeholder="ဥပမာ - ကဖောင်ထမင်း (ကြက်)" required />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Emoji / Icon</label>
-              <input type="text" id="item_emoji" value="🍽️" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemMainCategory">Category (အဓိကအမျိုးအစား)</label>
+                <select id="itemMainCategory" onchange="onItemMainCategoryChange()">
+                  <option value="">Category ရွေးပါ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="itemEmoji">Emoji / Icon</label>
+                <input type="text" id="itemEmoji" placeholder="🍽" maxlength="8" />
+              </div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ရောင်းဈေး (฿)</label>
-              <input type="number" step="0.01" min="0" id="item_price" required value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">အရင်းဈေး (฿)</label>
-              <input type="number" step="0.01" min="0" id="item_cost" required value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1">
-            <input type="checkbox" id="item_available" checked class="w-4 h-4 accent-emerald-600 rounded" />
-            <label for="item_available" class="text-xs font-semibold text-slate-700">POS တွင် ရောင်းချရန် ဖွင့်ထားမည် (Available)</label>
-          </div>
-
-          <button type="submit" id="itemSaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
-            သိမ်းဆည်းမည် (Save Item)
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="font-bold text-base text-slate-900">မီနူးပစ္စည်းစာရင်း (<span id="itemsCount">0</span>)</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="deleteDemoItems()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
-              🧹 Delete Demo Items
-            </button>
-            <input type="text" id="itemSearch" oninput="renderItemsTable()" placeholder="ပစ္စည်းရှာရန်..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-slate-50 focus:bg-white focus:outline-none" />
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-500 text-xs border-b">
-              <tr>
-                <th class="p-3">Item</th>
-                <th class="p-3">Category</th>
-                <th class="p-3 text-right">Price (฿)</th>
-                <th class="p-3 text-right">Cost (฿)</th>
-                <th class="p-3 text-center">Status</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="itemsTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. CATEGORIES SECTION ==================== -->
-    <section id="sec-categories" class="sec-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="catFormTitle" class="font-bold text-base text-slate-900">Category အသစ်ထည့်ရန်</h2>
-          <button type="button" onclick="resetCatForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset</button>
-        </div>
-        <form id="catForm" class="space-y-3.5">
-          <input type="hidden" id="cat_id" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Category အမည်</label>
-            <input type="text" id="cat_name" required placeholder="ဥပမာ - Drinks, Rice" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">စီစဉ်မှု အစဉ် (Sort Order)</label>
-            <input type="number" id="cat_sort" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <input type="checkbox" id="cat_active" checked class="w-4 h-4 accent-emerald-600 rounded" />
-            <label for="cat_active" class="text-xs font-semibold text-slate-700">အသုံးပြုနေသည် (Active)</label>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
-            သိမ်းဆည်းမည် (Save Category)
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="font-bold text-base text-slate-900 mb-4">Category စာရင်း (<span id="catsCount">0</span>)</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-500 text-xs border-b">
-              <tr>
-                <th class="p-3">Order</th>
-                <th class="p-3">Category Name</th>
-                <th class="p-3 text-center">Status</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="catsTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. PROMOTIONS SECTION ==================== -->
-    <section id="sec-promotions" class="sec-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="promoFormTitle" class="font-bold text-base text-slate-900">Promotion အသစ်ထည့်ရန်</h2>
-          <button type="button" onclick="resetPromoForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset</button>
-        </div>
-        <form id="promoForm" class="space-y-3.5">
-          <input type="hidden" id="promo_id" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Promotion အမည်</label>
-            <input type="text" id="promo_name" required placeholder="ဥပမာ - Happy Hour 15% Off" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Promo Code</label>
-              <input type="text" id="promo_code" placeholder="HAPPY15" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">လျှော့ဈေး အမျိုးအစား</label>
-              <select id="promo_type" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
-                <option value="percent">ရာခိုင်နှုန်း (%)</option>
-                <option value="fixed">ငွေပမာဏ (฿)</option>
+            <div class="form-group" id="itemSubCategoryGroup" style="display: none;">
+              <label for="itemSubCategory">Sub-category (အမျိုးအစားခွဲ)</label>
+              <select id="itemSubCategory">
+                <option value="">Sub-category ရွေးပါ (မရွေးလည်း ရပါသည်)</option>
               </select>
+              <div class="hint">ဥပမာ- ကဖောင်ထမင်း အောက်မှ ကြက်၊ ဝက်၊ ပင်လယ်စာ</div>
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">လျှော့ဈေးတန်ဖိုး</label>
-              <input type="number" step="0.01" min="0" id="promo_value" required value="10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">အနည်းဆုံး မှာယူငွေ (฿)</label>
-              <input type="number" step="0.01" min="0" id="promo_min" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <input type="checkbox" id="promo_active" checked class="w-4 h-4 accent-emerald-600 rounded" />
-            <label for="promo_active" class="text-xs font-semibold text-slate-700">Promotion ဖွင့်ထားမည် (Active)</label>
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
-            သိမ်းဆည်းမည် (Save Promotion)
-          </button>
-        </form>
-      </div>
 
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="font-bold text-base text-slate-900 mb-4">Promotion စာရင်း (<span id="promosCount">0</span>)</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-500 text-xs border-b">
-              <tr>
-                <th class="p-3">Promotion</th>
-                <th class="p-3">Code</th>
-                <th class="p-3 text-right">Discount</th>
-                <th class="p-3 text-right">Min Order (฿)</th>
-                <th class="p-3 text-center">Status</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="promosTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemPrice">ရောင်းဈေး (฿)</label>
+                <input type="number" id="itemPrice" min="0" step="any" value="0" required />
+              </div>
+              <div class="form-group">
+                <label for="itemCost">အရင်းဈေး (฿)</label>
+                <input type="number" id="itemCost" min="0" step="any" value="0" />
+              </div>
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="itemAvailable" checked />
+              <label for="itemAvailable" style="margin:0;">POS တွင် ရောင်းချရန် ဖွင့်ထားမည် (Available)</label>
+            </div>
+
+            <button type="submit" id="itemSubmitBtn" class="btn btn-green" style="width:100%; justify-content:center; padding:12px;">
+              သိမ်းဆည်းမည် (Save Item)
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header table-toolbar">
+            <h2 id="itemsCountTitle" class="card-title">မီနူးပစ္စည်းစာရင်း (0)</h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="itemSearch" class="search-input" placeholder="ပစ္စည်းရှာရန်..." oninput="renderItemsTable()" />
+              <button type="button" class="btn btn-soft-danger btn-sm" onclick="clearAllItems()">🗑 Clear All</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category / Sub-category</th>
+                  <th>Price (฿)</th>
+                  <th>Cost (฿)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody">
+                <tr><td colspan="6" class="empty-state">Loading items...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- TAB 2: CATEGORIES & SUB-CATEGORIES -->
+    <section id="tab-categories" class="section-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="catFormTitle" class="card-title">Category / Sub-category ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetCategoryForm()">Reset</button>
+          </div>
+          <form id="categoryForm" onsubmit="handleCategorySubmit(event)">
+            <input type="hidden" id="catEditId" />
+
+            <div class="form-group">
+              <label for="catParentSelect">Parent Category (Sub-category ဖြစ်ပါက ရွေးပါ)</label>
+              <select id="catParentSelect">
+                <option value="">— Main Category (Parent မရှိပါ) —</option>
+              </select>
+              <div class="hint">ဥပမာ- "ကဖောင်ထမင်း" ကို ရွေးပြီး "ကြက်"၊ "ဝက်"၊ "ပင်လယ်စာ" ထည့်နိုင်သည်</div>
+            </div>
+
+            <div class="form-group">
+              <label for="catName">Category / Sub-category အမည်</label>
+              <input type="text" id="catName" placeholder="ဥပမာ - ကဖောင်ထမင်း သို့မဟုတ် ကြက်" required />
+            </div>
+
+            <div class="form-group">
+              <label for="catSortOrder">စီစဉ်မှု အစဉ် (Sort Order)</label>
+              <input type="number" id="catSortOrder" min="0" step="1" value="1" />
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="catActive" checked />
+              <label for="catActive" style="margin:0;">အသုံးပြုနေသည် (Active)</label>
+            </div>
+
+            <button type="submit" id="catSubmitBtn" class="btn btn-dark">
+              သိမ်းဆည်းမည် (Save Category)
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="catsCountTitle" class="card-title">Category စာရင်း (0)</h2>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Category / Sub-category Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody">
+                <tr><td colspan="5" class="empty-state">Loading categories...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROMOTIONS -->
+    <section id="tab-promotions" class="section-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="promoFormTitle" class="card-title">Promotion အသစ်ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetPromoForm()">Reset</button>
+          </div>
+          <form id="promoForm" onsubmit="handlePromoSubmit(event)">
+            <input type="hidden" id="promoEditId" />
+
+            <div class="form-group">
+              <label for="promoName">Promotion အမည်</label>
+              <input type="text" id="promoName" placeholder="ဥပမာ - နေ့လယ်စာ 10% လျှော့ဈေး" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="promoType">Discount Type</label>
+                <select id="promoType">
+                  <option value="percent">ရာခိုင်နှုန်း (%)</option>
+                  <option value="fixed">ငွေပမာဏ (฿)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="promoValue">လျှော့ဈေးပမာဏ</label>
+                <input type="number" id="promoValue" min="0" step="any" value="0" required />
+              </div>
+            </div>
+
+            <div class="check-row">
+              <input type="checkbox" id="promoActive" checked />
+              <label for="promoActive" style="margin:0;">Active</label>
+            </div>
+
+            <button type="submit" class="btn btn-dark">သိမ်းဆည်းမည် (Save Promotion)</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="promosCountTitle" class="card-title">Promotion စာရင်း (0)</h2>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Discount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="promotionsTableBody">
+                <tr><td colspan="4" class="empty-state">No promotions yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Supabase Key Modal -->
-  <div id="configModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="font-bold text-base">Supabase Connection Settings</h3>
-        <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+  <!-- Supabase Config Modal -->
+  <div id="configModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Supabase Connection Settings</h3>
+      <div class="form-group">
+        <label for="sbUrlInput">Supabase Project URL</label>
+        <input type="text" id="sbUrlInput" placeholder="https://xxxx.supabase.co" />
       </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Project URL</label>
-          <input type="text" id="cfgUrl" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Publishable / Anon Key</label>
-          <input type="password" id="cfgKey" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
+      <div class="form-group">
+        <label for="sbKeyInput">Supabase Anon / Public Key</label>
+        <input type="text" id="sbKeyInput" placeholder="eyJhbGciOi..." />
       </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeConfigModal()" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold">ပိတ်မည်</button>
-        <button type="button" onclick="saveConfig()" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">သိမ်းဆည်းမည်</button>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeConfigModal()">Cancel</button>
+        <button type="button" class="btn btn-green" onclick="saveSupabaseConfig()">Save &amp; Connect</button>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
-    const DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
+    const STORAGE_URL_KEY = "pos_admin_supabase_url";
+    const STORAGE_ANON_KEY = "pos_admin_supabase_anon_key";
 
-    const DEMO_ITEM_NAMES = [
-      'ကြက်ဆီထမင်း',
-      'ထမင်းကြော်',
-      'တုံယမ်းဟင်းချို',
-      'ရှမ်းခေါက်ဆွဲ',
-      'ကော်ဖီအေး',
-      'သံပရာရည်'
-    ];
+    let sb = null;
+    let state = {
+      categories: [],
+      items: [],
+      promotions: [],
+      itemCategoryColumn: "category" // "category" or "category_id"
+    };
 
-    let db = null;
-    let itemsData = [];
-    let catsData = [];
-    let promosData = [];
-
-    function initDB() {
-      const url = localStorage.getItem('sb_url') || DEFAULT_URL;
-      const key = localStorage.getItem('sb_key') || DEFAULT_KEY;
-      document.getElementById('cfgUrl').value = url;
-      document.getElementById('cfgKey').value = key;
-      db = window.supabase.createClient(url, key);
-      document.getElementById('connStatus').textContent = 'Supabase: Connected';
-      loadAll();
+    function getSavedConfig() {
+      return {
+        url: localStorage.getItem(STORAGE_URL_KEY) || "",
+        key: localStorage.getItem(STORAGE_ANON_KEY) || ""
+      };
     }
 
     function openConfigModal() {
-      const m = document.getElementById('configModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const cfg = getSavedConfig();
+      document.getElementById("sbUrlInput").value = cfg.url;
+      document.getElementById("sbKeyInput").value = cfg.key;
+      document.getElementById("configModal").classList.add("open");
     }
+
     function closeConfigModal() {
-      const m = document.getElementById('configModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-    function saveConfig() {
-      localStorage.setItem('sb_url', document.getElementById('cfgUrl').value.trim());
-      localStorage.setItem('sb_key', document.getElementById('cfgKey').value.trim());
-      closeConfigModal();
-      initDB();
+      document.getElementById("configModal").classList.remove("open");
     }
 
-    function switchSection(name) {
-      document.querySelectorAll('.sec-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`sec-${name}`).classList.remove('hidden');
-      document.querySelectorAll('.sec-tab').forEach(btn => {
-        btn.className = 'sec-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100';
-      });
-      document.getElementById(`tab-btn-${name}`).className = 'sec-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white';
-    }
-
-    async function loadAll() {
-      const [iRes, cRes, pRes] = await Promise.all([
-        db.from('menu_items').select('*').order('created_at', { ascending: false }),
-        db.from('categories').select('*').order('sort_order', { ascending: true }),
-        db.from('promotions').select('*').order('created_at', { ascending: false })
-      ]);
-      itemsData = iRes.data || [];
-      catsData = cRes.data || [];
-      promosData = pRes.data || [];
-      populateCategoryDropdown();
-      renderItemsTable();
-      renderCatsTable();
-      renderPromosTable();
-    }
-
-    function populateCategoryDropdown() {
-      const sel = document.getElementById('item_category');
-      const currentVal = sel.value;
-      const names = catsData.map(c => c.name);
-      ['Rice', 'Noodles & Soup', 'Drinks', 'Desserts'].forEach(def => {
-        if (!names.includes(def)) names.push(def);
-      });
-      sel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
-      if (currentVal && names.includes(currentVal)) sel.value = currentVal;
-    }
-
-    function resetItemForm() {
-      document.getElementById('itemForm').reset();
-      document.getElementById('item_id').value = '';
-      document.getElementById('item_emoji').value = '🍽️';
-      document.getElementById('item_price').value = '0';
-      document.getElementById('item_cost').value = '0';
-      document.getElementById('item_available').checked = true;
-      document.getElementById('itemFormTitle').textContent = 'Item အသစ်ထည့်ရန်';
-    }
-
-    function editItem(id) {
-      const row = itemsData.find(x => String(x.id) === String(id));
-      if (!row) return;
-      switchSection('items');
-      document.getElementById('item_id').value = row.id;
-      document.getElementById('item_name').value = row.name;
-      populateCategoryDropdown();
-      document.getElementById('item_category').value = row.category;
-      document.getElementById('item_emoji').value = row.emoji || '🍽️';
-      document.getElementById('item_price').value = row.price;
-      document.getElementById('item_cost').value = row.cost || 0;
-      document.getElementById('item_available').checked = Boolean(row.is_available);
-      document.getElementById('itemFormTitle').textContent = 'Item ပြင်ဆင်ရန်';
-    }
-
-    document.getElementById('itemForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('item_id').value;
-      const payload = {
-        name: document.getElementById('item_name').value.trim(),
-        category: document.getElementById('item_category').value,
-        emoji: document.getElementById('item_emoji').value.trim() || '🍽️',
-        price: Number(document.getElementById('item_price').value) || 0,
-        cost: Number(document.getElementById('item_cost').value) || 0,
-        is_available: document.getElementById('item_available').checked
-      };
-      const res = id
-        ? await db.from('menu_items').update(payload).eq('id', id)
-        : await db.from('menu_items').insert([payload]);
-      if (res.error) return alert('Error: ' + res.error.message);
-      resetItemForm();
-      loadAll();
-    });
-
-    async function toggleItemAvail(id, nextVal) {
-      const { error } = await db.from('menu_items').update({ is_available: nextVal }).eq('id', id);
-      if (error) return alert('Error: ' + error.message);
-      loadAll();
-    }
-
-    async function deleteItem(id) {
-      if (!confirm('ဒီ Item ကို ဖျက်မှာ သေချာပါသလား?')) return;
-      const { error } = await db.from('menu_items').delete().eq('id', id);
-      if (error) return alert('Error: ' + error.message);
-      loadAll();
-    }
-
-    async function deleteDemoItems() {
-      const demos = itemsData.filter(x =>
-        DEMO_ITEM_NAMES.includes(x.name.trim()) ||
-        /demo|sample|test/i.test(x.name)
-      );
-      if (demos.length === 0) {
-        return alert('ဖျက်ရမယ့် Demo Item မတွေ့ပါ။');
+    async function saveSupabaseConfig() {
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      if (!url || !key) {
+        alert("Supabase URL နှင့် Anon Key နှစ်ခုလုံး ထည့်ပေးပါ။");
+        return;
       }
-      const namesPreview = demos.map(d => `• ${d.name}`).join('\n');
-      if (!confirm(`အောက်ပါ Demo Item (${demos.length} ခု) ကို ဖျက်မှာ သေချာပါသလား?\n\n${namesPreview}`)) return;
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      localStorage.setItem(STORAGE_ANON_KEY, key);
+      closeConfigModal();
+      await initSupabase();
+    }
 
-      const ids = demos.map(d => d.id);
-      const { error } = await db.from('menu_items').delete().in('id', ids);
-      if (error) return alert('Error: ' + error.message);
-      alert(`${demos.length} ခု ဖျက်ပြီးပါပြီ။`);
-      loadAll();
+    function setConnectionStatus(ok, text) {
+      const el = document.getElementById("supabaseStatus");
+      el.textContent = text;
+      el.className = ok ? "brand-sub connected" : "brand-sub";
+    }
+
+    async function initSupabase() {
+      const { url, key } = getSavedConfig();
+      if (!url || !key || !window.supabase) {
+        setConnectionStatus(false, "Supabase: Key မထည့်ရသေးပါ (⚙ Supabase Key နှိပ်ပါ)");
+        renderEmptyTables("Supabase Key ထည့်သွင်းပြီး ချိတ်ဆက်ပါ။");
+        return;
+      }
+
+      sb = window.supabase.createClient(url, key);
+      setConnectionStatus(true, "Supabase: Connected");
+      await loadAllData();
+    }
+
+    function renderEmptyTables(msg) {
+      document.getElementById("itemsTableBody").innerHTML =
+        `<tr><td colspan="6" class="empty-state">${escapeHtml(msg)}</td></tr>`;
+      document.getElementById("categoriesTableBody").innerHTML =
+        `<tr><td colspan="5" class="empty-state">${escapeHtml(msg)}</td></tr>`;
+      document.getElementById("promotionsTableBody").innerHTML =
+        `<tr><td colspan="4" class="empty-state">${escapeHtml(msg)}</td></tr>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".section-pane").forEach((p) => {
+        p.classList.toggle("active", p.id === `tab-${tabName}`);
+      });
+    }
+
+    async function loadAllData() {
+      await Promise.all([loadCategories(), loadItems(), loadPromotions()]);
+      populateParentDropdown();
+      populateItemMainCategoryDropdown();
+    }
+
+    /* ---------------- CATEGORIES & SUB-CATEGORIES ---------------- */
+    async function loadCategories() {
+      const { data, error } = await sb
+        .from("categories")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+
+      if (error) {
+        console.error("Categories load error:", error);
+        alert("Error loading categories: " + error.message);
+        return;
+      }
+
+      state.categories = data || [];
+      renderCategoriesTable();
+    }
+
+    function populateParentDropdown(excludeId = null) {
+      const select = document.getElementById("catParentSelect");
+      const current = select.value;
+
+      // Sub-category ကို parent ပြန်မဖြစ်စေရန် parent_id မရှိသော category များသာ ပြသည်
+      const mainCats = state.categories.filter(
+        (c) => !c.parent_id && String(c.id) !== String(excludeId)
+      );
+
+      select.innerHTML = `<option value="">— Main Category (Parent မရှိပါ) —</option>`;
+      mainCats.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        select.appendChild(opt);
+      });
+
+      if (current) select.value = current;
+    }
+
+    function getOrderedCategoriesForDisplay() {
+      const parents = state.categories
+        .filter((c) => !c.parent_id)
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name));
+
+      const childrenByParent = new Map();
+      const orphanChildren = [];
+
+      state.categories.forEach((c) => {
+        if (!c.parent_id) return;
+        const pExists = state.categories.some((p) => String(p.id) === String(c.parent_id));
+        if (!pExists) {
+          orphanChildren.push(c);
+          return;
+        }
+        const key = String(c.parent_id);
+        if (!childrenByParent.has(key)) childrenByParent.set(key, []);
+        childrenByParent.get(key).push(c);
+      });
+
+      const result = [];
+      parents.forEach((p) => {
+        result.push({ ...p, _isSub: false, _parentName: null });
+        const kids = (childrenByParent.get(String(p.id)) || []).sort(
+          (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name)
+        );
+        kids.forEach((k) => {
+          result.push({ ...k, _isSub: true, _parentName: p.name });
+        });
+      });
+
+      orphanChildren.forEach((o) => {
+        result.push({ ...o, _isSub: true, _parentName: "Unknown Parent" });
+      });
+
+      return result;
+    }
+
+    function renderCategoriesTable() {
+      const tbody = document.getElementById("categoriesTableBody");
+      const ordered = getOrderedCategoriesForDisplay();
+      document.getElementById("catsCountTitle").textContent = `Category စာရင်း (${ordered.length})`;
+
+      if (!ordered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Category မရှိသေးပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ordered
+        .map((c) => {
+          const nameHtml = c._isSub
+            ? `<span style="padding-left:18px; color:#334155;">↳ <strong>${escapeHtml(c.name)}</strong> <span style="color:#64748b; font-size:12px;">(${escapeHtml(c._parentName)} အောက်)</span></span>`
+            : `<strong>${escapeHtml(c.name)}</strong>`;
+
+          const typeBadge = c._isSub
+            ? `<span class="pill pill-sub">Sub-category</span>`
+            : `<span class="pill">Main Category</span>`;
+
+          const statusBadge = c.is_active !== false
+            ? `<span class="status-ok">Active</span>`
+            : `<span class="status-off">Inactive</span>`;
+
+          return `
+            <tr>
+              <td>${escapeHtml(c.sort_order ?? 0)}</td>
+              <td>${nameHtml}</td>
+              <td>${typeBadge}</td>
+              <td>${statusBadge}</td>
+              <td>
+                <button type="button" class="btn btn-edit btn-sm" onclick="editCategory('${c.id}')">Edit</button>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deleteCategory('${c.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function resetCategoryForm() {
+      document.getElementById("catEditId").value = "";
+      document.getElementById("catFormTitle").textContent = "Category / Sub-category ထည့်ရန်";
+      document.getElementById("catSubmitBtn").textContent = "သိမ်းဆည်းမည် (Save Category)";
+      document.getElementById("catParentSelect").value = "";
+      document.getElementById("catName").value = "";
+      document.getElementById("catSortOrder").value = "1";
+      document.getElementById("catActive").checked = true;
+      populateParentDropdown(null);
+    }
+
+    function editCategory(id) {
+      const cat = state.categories.find((c) => String(c.id) === String(id));
+      if (!cat) return;
+      populateParentDropdown(cat.id);
+      document.getElementById("catEditId").value = cat.id;
+      document.getElementById("catFormTitle").textContent = "Category ပြင်ဆင်ရန်";
+      document.getElementById("catSubmitBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
+      document.getElementById("catParentSelect").value = cat.parent_id || "";
+      document.getElementById("catName").value = cat.name || "";
+      document.getElementById("catSortOrder").value = cat.sort_order ?? 1;
+      document.getElementById("catActive").checked = cat.is_active !== false;
+      switchTab("categories");
+    }
+
+    async function handleCategorySubmit(e) {
+      e.preventDefault();
+      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
+
+      const editId = document.getElementById("catEditId").value.trim();
+      const parentVal = document.getElementById("catParentSelect").value.trim();
+      const name = document.getElementById("catName").value.trim();
+      const sortOrder = Number(document.getElementById("catSortOrder").value || 0);
+      const isActive = document.getElementById("catActive").checked;
+
+      if (!name) return;
+
+      const payload = {
+        name,
+        parent_id: parentVal ? parentVal : null,
+        sort_order: sortOrder,
+        is_active: isActive
+      };
+
+      let error = null;
+      if (editId) {
+        const res = await sb.from("categories").update(payload).eq("id", editId);
+        error = res.error;
+      } else {
+        const res = await sb.from("categories").insert([payload]);
+        error = res.error;
+      }
+
+      if (error) {
+        alert("Error saving category: " + error.message);
+        return;
+      }
+
+      resetCategoryForm();
+      await loadCategories();
+      populateItemMainCategoryDropdown();
+    }
+
+    async function deleteCategory(id) {
+      if (!sb) return;
+      if (!confirm("ဒီ Category ကို ဖျက်မှာ သေချာပါသလား? (Sub-category ရှိပါကလည်း ဖျက်သွားနိုင်ပါသည်)")) return;
+
+      const { error } = await sb.from("categories").delete().eq("id", id);
+      if (error) {
+        alert("Error deleting category: " + error.message);
+        return;
+      }
+
+      await loadCategories();
+      populateItemMainCategoryDropdown();
+    }
+
+    /* ---------------- ITEMS (WITH MAIN + SUB-CATEGORY) ---------------- */
+    async function loadItems() {
+      const { data, error } = await sb.from("items").select("*");
+      if (error) {
+        console.error("Items load error:", error);
+        document.getElementById("itemsTableBody").innerHTML =
+          `<tr><td colspan="6" class="empty-state">Items load error: ${escapeHtml(error.message)}</td></tr>`;
+        return;
+      }
+
+      state.items = data || [];
+      if (state.items.length > 0 && !("category" in state.items[0]) && ("category_id" in state.items[0])) {
+        state.itemCategoryColumn = "category_id";
+      }
+      renderItemsTable();
+    }
+
+    function populateItemMainCategoryDropdown() {
+      const mainSelect = document.getElementById("itemMainCategory");
+      const current = mainSelect.value;
+
+      const mains = state.categories
+        .filter((c) => !c.parent_id && c.is_active !== false)
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
+      mainSelect.innerHTML = `<option value="">Category ရွေးပါ</option>`;
+      mains.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.name;
+        mainSelect.appendChild(opt);
+      });
+
+      if (current) {
+        mainSelect.value = current;
+      }
+      onItemMainCategoryChange();
+    }
+
+    function onItemMainCategoryChange(selectedSubId = "") {
+      const mainId = document.getElementById("itemMainCategory").value;
+      const subGroup = document.getElementById("itemSubCategoryGroup");
+      const subSelect = document.getElementById("itemSubCategory");
+
+      const subs = mainId
+        ? state.categories
+            .filter((c) => String(c.parent_id) === String(mainId) && c.is_active !== false)
+            .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        : [];
+
+      subSelect.innerHTML = `<option value="">Sub-category ရွေးပါ (မရွေးလည်း ရပါသည်)</option>`;
+      if (mainId && subs.length > 0) {
+        subs.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name;
+          subSelect.appendChild(opt);
+        });
+        subGroup.style.display = "block";
+        if (selectedSubId) subSelect.value = selectedSubId;
+      } else {
+        subGroup.style.display = "none";
+        subSelect.value = "";
+      }
+    }
+
+    function formatItemCategoryLabel(item) {
+      const rawVal = item.category ?? item.category_id ?? "";
+      if (!rawVal) return "-";
+
+      // Match by category id first
+      const matchedCat = state.categories.find((c) => String(c.id) === String(rawVal));
+      if (matchedCat) {
+        if (matchedCat.parent_id) {
+          const parentCat = state.categories.find((p) => String(p.id) === String(matchedCat.parent_id));
+          return parentCat
+            ? `${escapeHtml(parentCat.name)} <span class="pill pill-sub">${escapeHtml(matchedCat.name)}</span>`
+            : escapeHtml(matchedCat.name);
+        }
+        return escapeHtml(matchedCat.name);
+      }
+
+      // Otherwise treat as text/name stored directly
+      return escapeHtml(rawVal);
     }
 
     function renderItemsTable() {
-      const q = (document.getElementById('itemSearch').value || '').toLowerCase().trim();
-      const list = itemsData.filter(x => !q || x.name.toLowerCase().includes(q) || x.category.toLowerCase().includes(q));
-      document.getElementById('itemsCount').textContent = list.length;
-      document.getElementById('itemsTableBody').innerHTML = list.map(row => `
-        <tr>
-          <td class="p-3 font-semibold">${row.emoji || '🍽️'} ${row.name}</td>
-          <td class="p-3"><span class="bg-slate-100 px-2.5 py-0.5 rounded-full text-xs font-medium">${row.category}</span></td>
-          <td class="p-3 text-right font-bold text-emerald-700">${Number(row.price).toLocaleString()} ฿</td>
-          <td class="p-3 text-right text-slate-500">${Number(row.cost || 0).toLocaleString()} ฿</td>
-          <td class="p-3 text-center">
-            <button type="button" onclick="toggleItemAvail('${row.id}', ${!row.is_available})" class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
-              row.is_available ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-            }">${row.is_available ? 'Available' : 'Hidden'}</button>
-          </td>
-          <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-            <button type="button" onclick="editItem('${row.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold hover:bg-amber-200">Edit</button>
-            <button type="button" onclick="deleteItem('${row.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold hover:bg-rose-200">Delete</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Item မရှိသေးပါ</td></tr>`;
+      const tbody = document.getElementById("itemsTableBody");
+      const q = (document.getElementById("itemSearch")?.value || "").trim().toLowerCase();
+
+      const filtered = state.items.filter((it) => {
+        if (!q) return true;
+        return (
+          String(it.name || "").toLowerCase().includes(q) ||
+          String(it.category || "").toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById("itemsCountTitle").textContent = `မီနူးပစ္စည်းစာရင်း (${filtered.length})`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Item မရှိသေးပါ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((it) => {
+          const emoji = it.emoji ? `${escapeHtml(it.emoji)} ` : "";
+          const available = it.is_available !== false;
+          const statusHtml = available
+            ? `<span class="status-ok">Available</span>`
+            : `<span class="status-off">Unavailable</span>`;
+
+          return `
+            <tr>
+              <td>${emoji}<strong>${escapeHtml(it.name)}</strong></td>
+              <td><span class="pill">${formatItemCategoryLabel(it)}</span></td>
+              <td class="price-val">${Number(it.price ?? 0).toLocaleString()} ฿</td>
+              <td>${Number(it.cost ?? 0).toLocaleString()} ฿</td>
+              <td>${statusHtml}</td>
+              <td>
+                <button type="button" class="btn btn-edit btn-sm" onclick="editItem('${it.id}')">Edit</button>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deleteItem('${it.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    function resetCatForm() {
-      document.getElementById('catForm').reset();
-      document.getElementById('cat_id').value = '';
-      document.getElementById('cat_sort').value = '1';
-      document.getElementById('cat_active').checked = true;
-      document.getElementById('catFormTitle').textContent = 'Category အသစ်ထည့်ရန်';
+    function resetItemForm() {
+      document.getElementById("itemEditId").value = "";
+      document.getElementById("itemFormTitle").textContent = "Item အသစ်ထည့်ရန်";
+      document.getElementById("itemSubmitBtn").textContent = "သိမ်းဆည်းမည် (Save Item)";
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemMainCategory").value = "";
+      onItemMainCategoryChange("");
+      document.getElementById("itemEmoji").value = "";
+      document.getElementById("itemPrice").value = "0";
+      document.getElementById("itemCost").value = "0";
+      document.getElementById("itemAvailable").checked = true;
     }
 
-    function editCat(id) {
-      const row = catsData.find(x => String(x.id) === String(id));
-      if (!row) return;
-      switchSection('categories');
-      document.getElementById('cat_id').value = row.id;
-      document.getElementById('cat_name').value = row.name;
-      document.getElementById('cat_sort').value = row.sort_order ?? 0;
-      document.getElementById('cat_active').checked = Boolean(row.is_active);
-      document.getElementById('catFormTitle').textContent = 'Category ပြင်ဆင်ရန်';
+    function editItem(id) {
+      const it = state.items.find((x) => String(x.id) === String(id));
+      if (!it) return;
+
+      document.getElementById("itemEditId").value = it.id;
+      document.getElementById("itemFormTitle").textContent = "Item ပြင်ဆင်ရန်";
+      document.getElementById("itemSubmitBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
+      document.getElementById("itemName").value = it.name || "";
+      document.getElementById("itemEmoji").value = it.emoji || "";
+      document.getElementById("itemPrice").value = it.price ?? 0;
+      document.getElementById("itemCost").value = it.cost ?? 0;
+      document.getElementById("itemAvailable").checked = it.is_available !== false;
+
+      const rawCat = it.category ?? it.category_id ?? "";
+      const matched = state.categories.find(
+        (c) => String(c.id) === String(rawCat) || String(c.name) === String(rawCat)
+      );
+
+      if (matched && matched.parent_id) {
+        document.getElementById("itemMainCategory").value = matched.parent_id;
+        onItemMainCategoryChange(matched.id);
+      } else if (matched) {
+        document.getElementById("itemMainCategory").value = matched.id;
+        onItemMainCategoryChange("");
+      } else {
+        document.getElementById("itemMainCategory").value = "";
+        onItemMainCategoryChange("");
+      }
+
+      switchTab("items");
     }
 
-    document.getElementById('catForm').addEventListener('submit', async (e) => {
+    async function handleItemSubmit(e) {
       e.preventDefault();
-      const id = document.getElementById('cat_id').value;
-      const payload = {
-        name: document.getElementById('cat_name').value.trim(),
-        sort_order: Number(document.getElementById('cat_sort').value) || 0,
-        is_active: document.getElementById('cat_active').checked
-      };
-      const res = id
-        ? await db.from('categories').update(payload).eq('id', id)
-        : await db.from('categories').insert([payload]);
-      if (res.error) return alert('Error: ' + res.error.message);
-      resetCatForm();
-      loadAll();
-    });
+      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
 
-    async function deleteCat(id) {
-      if (!confirm('ဒီ Category ကို ဖျက်မှာ သေချာပါသလား?')) return;
-      const { error } = await db.from('categories').delete().eq('id', id);
-      if (error) return alert('Error: ' + error.message);
-      loadAll();
+      const editId = document.getElementById("itemEditId").value.trim();
+      const name = document.getElementById("itemName").value.trim();
+      const mainId = document.getElementById("itemMainCategory").value;
+      const subId = document.getElementById("itemSubCategory").value;
+      const emoji = document.getElementById("itemEmoji").value.trim();
+      const price = Number(document.getElementById("itemPrice").value || 0);
+      const cost = Number(document.getElementById("itemCost").value || 0);
+      const isAvailable = document.getElementById("itemAvailable").checked;
+
+      // Sub-category ရွေးထားရင် sub-category ကို သုံး၊ မရွေးရင် main category ကို သုံး
+      const chosenCatObj = state.categories.find(
+        (c) => String(c.id) === String(subId || mainId)
+      );
+
+      const categoryValueToSave =
+        state.itemCategoryColumn === "category_id"
+          ? (chosenCatObj ? chosenCatObj.id : null)
+          : (chosenCatObj ? chosenCatObj.name : null);
+
+      const payload = {
+        name,
+        [state.itemCategoryColumn]: categoryValueToSave,
+        price,
+        cost,
+        is_available: isAvailable
+      };
+
+      if (emoji) payload.emoji = emoji;
+
+      let error = null;
+      if (editId) {
+        const res = await sb.from("items").update(payload).eq("id", editId);
+        error = res.error;
+        // Fallback if emoji column doesn't exist
+        if (error && error.message.includes("emoji")) {
+          delete payload.emoji;
+          error = (await sb.from("items").update(payload).eq("id", editId)).error;
+        }
+      } else {
+        const res = await sb.from("items").insert([payload]);
+        error = res.error;
+        if (error && error.message.includes("emoji")) {
+          delete payload.emoji;
+          error = (await sb.from("items").insert([payload])).error;
+        }
+      }
+
+      if (error) {
+        alert("Error saving item: " + error.message);
+        return;
+      }
+
+      resetItemForm();
+      await loadItems();
     }
 
-    function renderCatsTable() {
-      document.getElementById('catsCount').textContent = catsData.length;
-      document.getElementById('catsTableBody').innerHTML = catsData.map(row => `
-        <tr>
-          <td class="p-3 text-slate-500">${row.sort_order ?? 0}</td>
-          <td class="p-3 font-semibold">${row.name}</td>
-          <td class="p-3 text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
-              row.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-            }">${row.is_active ? 'Active' : 'Inactive'}</span>
-          </td>
-          <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-            <button type="button" onclick="editCat('${row.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold hover:bg-amber-200">Edit</button>
-            <button type="button" onclick="deleteCat('${row.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold hover:bg-rose-200">Delete</button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="4" class="p-6 text-center text-slate-400">Category မရှိသေးပါ</td></tr>`;
+    async function deleteItem(id) {
+      if (!sb) return;
+      if (!confirm("ဒီ Item ကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const { error } = await sb.from("items").delete().eq("id", id);
+      if (error) return alert("Error deleting item: " + error.message);
+      await loadItems();
+    }
+
+    async function clearAllItems() {
+      if (!sb) return;
+      if (!confirm("Item အားလုံးကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const { error } = await sb.from("items").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      if (error) return alert("Error clearing items: " + error.message);
+      await loadItems();
+    }
+
+    /* ---------------- PROMOTIONS ---------------- */
+    async function loadPromotions() {
+      const { data, error } = await sb.from("promotions").select("*");
+      if (error) {
+        console.warn("Promotions load note:", error.message);
+        state.promotions = [];
+      } else {
+        state.promotions = data || [];
+      }
+      renderPromotionsTable();
+    }
+
+    function renderPromotionsTable() {
+      const tbody = document.getElementById("promotionsTableBody");
+      document.getElementById("promosCountTitle").textContent = `Promotion စာရင်း (${state.promotions.length})`;
+
+      if (!state.promotions.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No promotions yet</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.promotions
+        .map((p) => {
+          const suffix = p.discount_type === "fixed" ? " ฿" : "%";
+          const val = p.discount_value ?? p.value ?? 0;
+          const status = p.is_active !== false
+            ? `<span class="status-ok">Active</span>`
+            : `<span class="status-off">Inactive</span>`;
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(p.name)}</strong></td>
+              <td>${escapeHtml(val)}${suffix}</td>
+              <td>${status}</td>
+              <td>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deletePromo('${p.id}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
     function resetPromoForm() {
-      document.getElementById('promoForm').reset();
-      document.getElementById('promo_id').value = '';
-      document.getElementById('promo_type').value = 'percent';
-      document.getElementById('promo_value').value = '10';
-      document.getElementById('promo_min').value = '0';
-      document.getElementById('promo_active').checked = true;
-      document.getElementById('promoFormTitle').textContent = 'Promotion အသစ်ထည့်ရန်';
+      document.getElementById("promoEditId").value = "";
+      document.getElementById("promoName").value = "";
+      document.getElementById("promoType").value = "percent";
+      document.getElementById("promoValue").value = "0";
+      document.getElementById("promoActive").checked = true;
     }
 
-    function editPromo(id) {
-      const row = promosData.find(x => String(x.id) === String(id));
-      if (!row) return;
-      switchSection('promotions');
-      document.getElementById('promo_id').value = row.id;
-      document.getElementById('promo_name').value = row.name;
-      document.getElementById('promo_code').value = row.promo_code || '';
-      document.getElementById('promo_type').value = row.discount_type || 'percent';
-      document.getElementById('promo_value').value = row.discount_value || 0;
-      document.getElementById('promo_min').value = row.min_order_amount || 0;
-      document.getElementById('promo_active').checked = Boolean(row.is_active);
-      document.getElementById('promoFormTitle').textContent = 'Promotion ပြင်ဆင်ရန်';
-    }
-
-    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+    async function handlePromoSubmit(e) {
       e.preventDefault();
-      const id = document.getElementById('promo_id').value;
-      const codeRaw = document.getElementById('promo_code').value.trim().toUpperCase();
-      const payload = {
-        name: document.getElementById('promo_name').value.trim(),
-        promo_code: codeRaw || null,
-        discount_type: document.getElementById('promo_type').value,
-        discount_value: Number(document.getElementById('promo_value').value) || 0,
-        min_order_amount: Number(document.getElementById('promo_min').value) || 0,
-        is_active: document.getElementById('promo_active').checked
-      };
-      const res = id
-        ? await db.from('promotions').update(payload).eq('id', id)
-        : await db.from('promotions').insert([payload]);
-      if (res.error) return alert('Error: ' + res.error.message);
-      resetPromoForm();
-      loadAll();
-    });
+      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
 
-    async function togglePromoActive(id, nextVal) {
-      const { error } = await db.from('promotions').update({ is_active: nextVal }).eq('id', id);
-      if (error) return alert('Error: ' + error.message);
-      loadAll();
+      const payload = {
+        name: document.getElementById("promoName").value.trim(),
+        discount_type: document.getElementById("promoType").value,
+        discount_value: Number(document.getElementById("promoValue").value || 0),
+        is_active: document.getElementById("promoActive").checked
+      };
+
+      const { error } = await sb.from("promotions").insert([payload]);
+      if (error) return alert("Error saving promotion: " + error.message);
+
+      resetPromoForm();
+      await loadPromotions();
     }
 
     async function deletePromo(id) {
-      if (!confirm('ဒီ Promotion ကို ဖျက်မှာ သေချာပါသလား?')) return;
-      const { error } = await db.from('promotions').delete().eq('id', id);
-      if (error) return alert('Error: ' + error.message);
-      loadAll();
+      if (!sb) return;
+      const { error } = await sb.from("promotions").delete().eq("id", id);
+      if (error) return alert("Error deleting promotion: " + error.message);
+      await loadPromotions();
     }
 
-    function renderPromosTable() {
-      document.getElementById('promosCount').textContent = promosData.length;
-      document.getElementById('promosTableBody').innerHTML = promosData.map(row => {
-        const discLabel = row.discount_type === 'percent'
-          ? `${Number(row.discount_value)}%`
-          : `${Number(row.discount_value).toLocaleString()} ฿`;
-        return `
-          <tr>
-            <td class="p-3 font-semibold">${row.name}</td>
-            <td class="p-3"><code class="bg-slate-100 px-2 py-0.5 rounded text-xs">${row.promo_code || '-'}</code></td>
-            <td class="p-3 text-right font-bold text-emerald-700">${discLabel}</td>
-            <td class="p-3 text-right text-slate-500">${Number(row.min_order_amount || 0).toLocaleString()} ฿</td>
-            <td class="p-3 text-center">
-              <button type="button" onclick="togglePromoActive('${row.id}', ${!row.is_active})" class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                row.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-              }">${row.is_active ? 'Active' : 'Inactive'}</button>
-            </td>
-            <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-              <button type="button" onclick="editPromo('${row.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold hover:bg-amber-200">Edit</button>
-              <button type="button" onclick="deletePromo('${row.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-semibold hover:bg-rose-200">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Promotion မရှိသေးပါ</td></tr>`;
-    }
-
-    initDB();
+    initSupabase();
   </script>
 </body>
 </html>
