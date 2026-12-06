@@ -12,6 +12,7 @@
   />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    @font-face {font-family:"Aka10-Light";font-weight:400;font-style:normal;src:local('A ka 10'),url('https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka10-Light.ttf') format('truetype');}
     :root {
       --bg: #eef2f6;
       --panel: #ffffff;
@@ -30,7 +31,7 @@
       --warn-bg: #fffbeb;
       --radius: 14px;
       --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-      --font-mm: "Noto Sans Myanmar", "Padauk", sans-serif;
+      --font-mm: "Aka10-Light", "Noto Sans Myanmar", "Padauk", sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -442,6 +443,24 @@
       margin-top: 5px;
       line-height: 1.6;
     }
+
+    /* ---- Clean UI polish ---- */
+    :root { --bg: #f3f5f9; --shadow: 0 1px 3px rgba(15, 23, 42, .06); }
+    strong, h1, h2, h3, th, .card-title, .brand-title, .btn { font-weight: 600; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+    .card-header { padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .card-title { font-size: 16px; }
+    .form-group label, label { font-size: 13px; color: #475569; }
+    input[type=text], input[type=number], input[type=date], select, textarea { background: var(--panel-soft); border: 1px solid #cbd5e1; border-radius: 10px; }
+    input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, .15); outline: none; }
+    select:disabled { background: #eef2f6; color: #94a3b8; cursor: not-allowed; }
+    thead th { background: var(--panel-soft); color: var(--muted); font-size: 12px; }
+    tbody tr:hover { background: var(--panel-soft); }
+    .tabs { border: 1px solid var(--border); box-shadow: none; }
+    .tab-btn.active { background: var(--primary); }
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .label-row label { margin: 0; }
+    .label-row .link-btn { font-size: 12px; }
   </style>
 </head>
 <body>
@@ -494,7 +513,10 @@
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="itemMainCategory">အဓိက အမျိုးအစား</label>
+                <div class="label-row">
+                  <label for="itemMainCategory">အဓိက အမျိုးအစား</label>
+                  <button type="button" class="link-btn" onclick="quickAddCategory(false)">+ အသစ်</button>
+                </div>
                 <select id="itemMainCategory" onchange="onItemMainCategoryChange()">
                   <option value="">အမျိုးအစား ရွေးပါ</option>
                 </select>
@@ -505,10 +527,13 @@
               </div>
             </div>
 
-            <div class="form-group" id="itemSubCategoryGroup" style="display: none;">
-              <label for="itemSubCategory">အမျိုးအစားခွဲ</label>
-              <select id="itemSubCategory">
-                <option value="">အမျိုးအစားခွဲ ရွေးပါ (မရွေးလည်း ရပါသည်)</option>
+            <div class="form-group" id="itemSubCategoryGroup">
+              <div class="label-row">
+                <label for="itemSubCategory">အမျိုးအစားခွဲ</label>
+                <button type="button" class="link-btn" onclick="quickAddCategory(true)">+ အသစ်</button>
+              </div>
+              <select id="itemSubCategory" disabled>
+                <option value="">အရင်ဆုံး အဓိက အမျိုးအစား ရွေးပါ</option>
               </select>
               <div class="hint">ဥပမာ - ကဖောင်ထမင်း အောက်မှ ကြက်၊ ဝက်၊ ပင်လယ်စာ</div>
             </div>
@@ -1056,7 +1081,6 @@
 
     function onItemMainCategoryChange(selectedSubId = "") {
       const mainId = document.getElementById("itemMainCategory").value;
-      const subGroup = document.getElementById("itemSubCategoryGroup");
       const subSelect = document.getElementById("itemSubCategory");
 
       const subs = mainId
@@ -1065,20 +1089,39 @@
             .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         : [];
 
-      subSelect.innerHTML = `<option value="">အမျိုးအစားခွဲ ရွေးပါ (မရွေးလည်း ရပါသည်)</option>`;
-      if (mainId && subs.length > 0) {
-        subs.forEach((s) => {
-          const opt = document.createElement("option");
-          opt.value = s.id;
-          opt.textContent = s.name;
-          subSelect.appendChild(opt);
-        });
-        subGroup.style.display = "block";
-        if (selectedSubId) subSelect.value = selectedSubId;
-      } else {
-        subGroup.style.display = "none";
-        subSelect.value = "";
-      }
+      const placeholder = !mainId
+        ? "အရင်ဆုံး အဓိက အမျိုးအစား ရွေးပါ"
+        : subs.length
+          ? "အမျိုးအစားခွဲ ရွေးပါ (မရွေးလည်း ရပါသည်)"
+          : "အမျိုးအစားခွဲ မရှိသေးပါ - + အသစ် နှိပ်၍ ထည့်ပါ";
+
+      subSelect.innerHTML = `<option value="">${placeholder}</option>`;
+      subs.forEach((sub) => subSelect.add(new Option(sub.name, sub.id)));
+      subSelect.disabled = !mainId;
+      subSelect.value = selectedSubId && subs.some((x) => String(x.id) === String(selectedSubId)) ? selectedSubId : "";
+    }
+
+    /* Create a category / sub-category without leaving the menu form */
+    async function quickAddCategory(isSub) {
+      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
+      const mainSelect = document.getElementById("itemMainCategory");
+      const mainId = mainSelect.value;
+      if (isSub && !mainId) return alert("အမျိုးအစားခွဲ ထည့်ရန် အဓိက အမျိုးအစား အရင်ရွေးပါ။");
+
+      const name = (prompt(isSub ? "အမျိုးအစားခွဲ အမည်အသစ်" : "အဓိက အမျိုးအစား အမည်အသစ်") || "").trim();
+      if (!name) return;
+
+      const { data, error } = await sb
+        .from("categories")
+        .insert([{ name, parent_id: isSub ? mainId : null, sort_order: 0, is_active: true }])
+        .select()
+        .single();
+      if (error) return alert("အမျိုးအစား ထည့်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+
+      await loadCategories();
+      populateItemMainCategoryDropdown();
+      mainSelect.value = isSub ? mainId : data.id;
+      onItemMainCategoryChange(isSub ? data.id : "");
     }
 
     function formatItemCategoryLabel(item) {
