@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rdemo66 — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+    :root {
+        --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --page: #f4f6fa; --card: #fff;
+        --green: #059669; --blue: #2563eb; --amber: #d97706; --rose: #e11d48; --violet: #7c3aed; --slate: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.6; }
+    button, input { font: inherit; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    #login { min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: var(--ink); }
+    .login-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 16px; padding: 2rem; display: grid; gap: 1rem; }
+    .login-card h1 { font-size: 1.25rem; }
+    .login-card p.sub { color: var(--muted); font-size: .8rem; }
+
+    /* Controls */
+    input[type=email], input[type=password], input[type=date] { width: 100%; padding: .55rem .75rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; outline: none; }
+    input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgb(16 185 129 / .2); background: #fff; }
+    .btn { padding: .55rem 1rem; border: 0; border-radius: 10px; font-weight: 600; cursor: pointer; background: var(--ink); color: #fff; }
+    .btn:hover { background: #1e293b; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .btn.ghost:hover { background: #f1f5f9; }
+    .error { color: var(--rose); font-size: .8rem; }
+
+    /* Layout */
+    header { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: .75rem; }
+    .logo { padding: .2rem .6rem; border-radius: 8px; background: var(--green); color: #fff; font-weight: 700; }
+    .brand small { display: block; color: var(--muted); font-size: .75rem; line-height: 1.2; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .toolbar input[type=date] { width: auto; }
+    .seg { display: flex; padding: 3px; background: #f1f5f9; border-radius: 10px; }
+    .seg button { padding: .3rem .75rem; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 500; cursor: pointer; }
+    .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgb(15 23 42 / .12); }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.5rem; display: grid; gap: 1rem; }
+
+    /* Cards */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; box-shadow: 0 1px 3px rgb(15 23 42 / .05); }
+    .card h2 { font-size: .95rem; font-weight: 600; }
+    .card .hint { color: var(--muted); font-size: .75rem; margin-bottom: .75rem; }
+    .chart { position: relative; height: 260px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+    .kpi { border-left: 4px solid var(--c); }
+    .kpi .label { color: var(--muted); font-size: .78rem; font-weight: 500; }
+    .kpi .value { margin-top: .15rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+    .kpi .note { color: var(--muted); font-size: .75rem; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; }
+    .s4 { grid-column: span 4; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+    @media (max-width: 900px) { .s4, .s8 { grid-column: span 12; } header, main { padding-left: 1rem; padding-right: 1rem; } }
+</style>
+</head>
+<body>
+
+<section id="login">
+    <form id="login-form" class="login-card">
+        <div><h1>Admin Dashboard</h1><p class="sub">ဆိုင်ရှင် (Owner) အကောင့်ဖြင့်သာ ဝင်နိုင်ပါသည်</p></div>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <p id="login-error" class="error hidden"></p>
+        <button class="btn" id="login-btn" type="submit">ဝင်မည်</button>
+    </form>
+</section>
+
+<div id="app" class="hidden">
+    <header>
+        <div class="brand">
+            <span class="logo">rdemo66</span>
+            <div><strong>Admin Dashboard</strong><small id="user-email"></small></div>
+        </div>
+        <div class="toolbar">
+            <div class="seg" id="presets">
+                <button data-range="7">၇ ရက်</button>
+                <button data-range="30">၃၀ ရက်</button>
+                <button data-range="month">ယခုလ</button>
+                <button data-range="all" class="on">အားလုံး</button>
+            </div>
+            <input type="date" id="start"><input type="date" id="end">
+            <button class="btn ghost" id="refresh">Refresh</button>
+            <button class="btn ghost" id="logout">ထွက်ရန်</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="kpis">
+            <div class="card kpi" style="--c:var(--green)"><div class="label">စုစုပေါင်း အရောင်း</div><div class="value" id="k-rev">0</div><div class="note" id="k-orders"></div></div>
+            <div class="card kpi" style="--c:var(--rose)"><div class="label">စုစုပေါင်း ကုန်ကျစရိတ်</div><div class="value" id="k-exp">0</div><div class="note">ကုန်ကြမ်း + လည်ပတ်စရိတ်</div></div>
+            <div class="card kpi" style="--c:var(--blue)"><div class="label">အသားတင် အမြတ်</div><div class="value" id="k-net">0</div><div class="note" id="k-margin"></div></div>
+            <div class="card kpi" style="--c:var(--violet)"><div class="label">Food Cost %</div><div class="value" id="k-cogs">0%</div><div class="note">ပစ်မှတ် 28% – 35%</div></div>
+            <div class="card kpi" style="--c:var(--amber)"><div class="label">လက်ကျန်နည်း ပစ္စည်း</div><div class="value" id="k-low">0</div><div class="note" id="k-items"></div></div>
+        </div>
+
+        <div class="grid">
+            <div class="card s8"><h2>နေ့စဉ် အရောင်း · ကုန်ကျစရိတ် · အမြတ်</h2><p class="hint">ရက်စွဲအလိုက် ပြောင်းလဲမှု</p><div class="chart"><canvas id="c-trend"></canvas></div></div>
+            <div class="card s4"><h2>အရောင်းလမ်းကြောင်း</h2><p class="hint">Dine-in / Takeaway / Delivery</p><div class="chart"><canvas id="c-channel"></canvas></div></div>
+            <div class="card s4"><h2>ကုန်ကျစရိတ် အမျိုးအစား</h2><p class="hint">ဘယ်အရာမှာ အများဆုံး သုံးသလဲ</p><div class="chart"><canvas id="c-expense"></canvas></div></div>
+            <div class="card s4"><h2>ငွေပေးချေမှု</h2><p class="hint">ငွေသား နှင့် ဘဏ်လွှဲ / QR</p><div class="chart"><canvas id="c-payment"></canvas></div></div>
+            <div class="card s4"><h2>ရက်သတ္တပတ်အလိုက် အရောင်း</h2><p class="hint">ဘယ်နေ့ ရောင်းအားကောင်းသလဲ</p><div class="chart"><canvas id="c-weekday"></canvas></div></div>
+            <div class="card s12"><h2>စတော့ လက်ကျန် (အနည်းဆုံးအဆင့်နှင့် နှိုင်းယှဉ်)</h2><p class="hint">၁၀၀% အောက်ဆိုရင် လက်ကျန်နည်းနေပါပြီ · အနည်းဆုံးလက်ကျန် ရှိသော ပစ္စည်း ၈ ခု</p><div class="chart"><canvas id="c-stock"></canvas></div></div>
+        </div>
+    </main>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString();
+const sum = (rows, key) => rows.reduce((t, r) => t + Number(r[key] || 0), 0);
+const COLORS = { green: '#059669', blue: '#2563eb', amber: '#d97706', rose: '#e11d48', violet: '#7c3aed', slate: '#94a3b8' };
+const WEEKDAYS = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+
+Chart.defaults.font.family = "'Inter', 'Noto Sans Myanmar', sans-serif";
+Chart.defaults.color = '#64748b';
+Chart.defaults.maintainAspectRatio = false;
+
+const state = { sales: [], expenses: [], inventory: [] };
+const charts = {};
+
+/* ---------- Auth (Owner only) ---------- */
+async function enterIfOwner(user) {
+    const { data } = await db.from('user_roles').select('role').eq('user_id', user.id).single();
+    if (data?.role !== 'owner') {
+        await db.auth.signOut();
+        throw new Error('ဤစာမျက်နှာသည် ဆိုင်ရှင် (Owner) အတွက်သာ ဖြစ်ပါသည်');
+    }
+    $('user-email').textContent = user.email;
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    await loadData();
+}
+
+$('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('login-btn'), err = $('login-error');
+    btn.disabled = true; err.classList.add('hidden');
+    try {
+        const { data, error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+        if (error) throw error;
+        await enterIfOwner(data.user);
+    } catch (ex) {
+        err.textContent = ex.message; err.classList.remove('hidden');
+    }
+    btn.disabled = false;
+});
+
+$('logout').addEventListener('click', async () => { await db.auth.signOut(); location.reload(); });
+$('refresh').addEventListener('click', loadData);
+
+(async () => {
+    const { data: { session } } = await db.auth.getSession();
+    if (session) enterIfOwner(session.user).catch(() => {});
+})();
+
+/* ---------- Data ---------- */
+async function loadData() {
+    const [sales, expenses, inventory] = await Promise.all([
+        db.from('daily_sales').select('*').order('sale_date'),
+        db.from('expenses').select('*').order('expense_date'),
+        db.from('inventory_items').select('*')
+    ]);
+    state.sales = sales.data || [];
+    state.expenses = expenses.data || [];
+    state.inventory = inventory.data || [];
+    render();
+}
+
+/* ---------- Date range ---------- */
+const toISO = (d) => d.toLocaleDateString('sv-SE'); // local YYYY-MM-DD
+
+function setPreset(range) {
+    const today = new Date();
+    let start = '', end = '';
+    if (range === 'month') { start = toISO(new Date(today.getFullYear(), today.getMonth(), 1)); end = toISO(today); }
+    else if (range !== 'all') { const d = new Date(); d.setDate(d.getDate() - (Number(range) - 1)); start = toISO(d); end = toISO(today); }
+    $('start').value = start; $('end').value = end;
+    document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.range === range));
+    render();
+}
+
+document.querySelectorAll('#presets button').forEach((b) => b.addEventListener('click', () => setPreset(b.dataset.range)));
+['start', 'end'].forEach((id) => $(id).addEventListener('change', () => {
+    document.querySelectorAll('#presets button').forEach((b) => b.classList.remove('on'));
+    render();
+}));
+
+function inRange(date) {
+    const s = $('start').value, e = $('end').value;
+    return (!s || date >= s) && (!e || date <= e);
+}
+
+/* ---------- Rendering ---------- */
+function drawChart(id, config) {
+    charts[id]?.destroy();
+    charts[id] = new Chart($(id), config);
+}
+
+const pieOptions = (total) => ({
+    plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+        tooltip: { callbacks: { label: (c) => ` ${c.label}: ${fmt(c.parsed)} (${total ? ((c.parsed / total) * 100).toFixed(1) : 0}%)` } }
+    }
+});
+
+function render() {
+    const sales = state.sales.filter((r) => inRange(r.sale_date));
+    const expenses = state.expenses.filter((r) => inRange(r.expense_date));
+
+    const revenue = sum(sales, 'dine_in') + sum(sales, 'takeaway') + sum(sales, 'delivery');
+    const totalExp = sum(expenses, 'amount');
+    const net = revenue - totalExp;
+    const foodCost = sum(expenses.filter((e) => e.category === 'Food Cost'), 'amount');
+    const lowItems = state.inventory.filter((i) => Number(i.current_stock) <= Number(i.min_stock_level));
+
+    $('k-rev').textContent = fmt(revenue);
+    $('k-orders').textContent = `${fmt(sum(sales, 'order_count'))} Orders`;
+    $('k-exp').textContent = fmt(totalExp);
+    $('k-net').textContent = fmt(net);
+    $('k-margin').textContent = `Margin ${revenue ? ((net / revenue) * 100).toFixed(1) : 0}%`;
+    $('k-cogs').textContent = `${revenue ? ((foodCost / revenue) * 100).toFixed(1) : 0}%`;
+    $('k-low').textContent = lowItems.length;
+    $('k-items').textContent = `စုစုပေါင်း ${state.inventory.length} မျိုး`;
+
+    renderTrend(sales, expenses);
+    renderChannel(sales);
+    renderExpenseMix(expenses, totalExp);
+    renderPayment(sales);
+    renderWeekday(sales);
+    renderStock();
+}
+
+function renderTrend(sales, expenses) {
+    const byDate = {};
+    const day = (d) => (byDate[d] ??= { rev: 0, exp: 0 });
+    sales.forEach((r) => { day(r.sale_date).rev += Number(r.dine_in) + Number(r.takeaway) + Number(r.delivery); });
+    expenses.forEach((r) => { day(r.expense_date).exp += Number(r.amount); });
+    const dates = Object.keys(byDate).sort();
+    const line = (label, color, values, fill = false) => ({
+        label, data: values, borderColor: color, backgroundColor: color + '1f',
+        fill, tension: 0.35, borderWidth: 2, pointRadius: dates.length > 31 ? 0 : 3
+    });
+    drawChart('c-trend', {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [
+                line('အရောင်း', COLORS.green, dates.map((d) => byDate[d].rev), true),
+                line('ကုန်ကျစရိတ်', COLORS.rose, dates.map((d) => byDate[d].exp)),
+                line('အမြတ်', COLORS.blue, dates.map((d) => byDate[d].rev - byDate[d].exp))
+            ]
+        },
+        options: {
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+            scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v.toLocaleString() } } }
+        }
+    });
+}
+
+function renderChannel(sales) {
+    const values = [sum(sales, 'dine_in'), sum(sales, 'takeaway'), sum(sales, 'delivery')];
+    drawChart('c-channel', {
+        type: 'pie',
+        data: { labels: ['Dine-in', 'Takeaway', 'Delivery'], datasets: [{ data: values, backgroundColor: [COLORS.green, COLORS.blue, COLORS.amber], borderWidth: 2 }] },
+        options: pieOptions(values.reduce((a, b) => a + b, 0))
+    });
+}
+
+function renderExpenseMix(expenses, total) {
+    const byCat = {};
+    expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount); });
+    const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    drawChart('c-expense', {
+        type: 'doughnut',
+        data: {
+            labels: entries.map((e) => e[0]),
+            datasets: [{ data: entries.map((e) => e[1]), borderWidth: 2, backgroundColor: [COLORS.rose, COLORS.amber, COLORS.blue, COLORS.violet, COLORS.green, COLORS.slate, '#0891b2'] }]
+        },
+        options: { ...pieOptions(total), cutout: '55%' }
+    });
+}
+
+function renderPayment(sales) {
+    const values = [sum(sales, 'cash_amount'), sum(sales, 'qr_amount')];
+    drawChart('c-payment', {
+        type: 'pie',
+        data: { labels: ['ငွေသား', 'ဘဏ်လွှဲ / QR'], datasets: [{ data: values, backgroundColor: [COLORS.amber, COLORS.violet], borderWidth: 2 }] },
+        options: pieOptions(values[0] + values[1])
+    });
+}
+
+function renderWeekday(sales) {
+    const totals = Array(7).fill(0);
+    sales.forEach((r) => {
+        totals[new Date(r.sale_date + 'T00:00:00').getDay()] += Number(r.dine_in) + Number(r.takeaway) + Number(r.delivery);
+    });
+    drawChart('c-weekday', {
+        type: 'bar',
+        data: { labels: WEEKDAYS, datasets: [{ data: totals, backgroundColor: COLORS.green, borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v.toLocaleString() } } } }
+    });
+}
+
+function renderStock() {
+    const items = state.inventory
+        .filter((i) => Number(i.min_stock_level) > 0)
+        .map((i) => ({ name: i.item_name, pct: (Number(i.current_stock) / Number(i.min_stock_level)) * 100 }))
+        .sort((a, b) => a.pct - b.pct)
+        .slice(0, 8);
+    drawChart('c-stock', {
+        type: 'bar',
+        data: {
+            labels: items.map((i) => i.name),
+            datasets: [{ data: items.map((i) => Math.round(i.pct)), borderRadius: 6, backgroundColor: items.map((i) => (i.pct <= 100 ? COLORS.rose : COLORS.green)) }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` အနည်းဆုံးအဆင့်၏ ${c.parsed.x}%` } } },
+            scales: { x: { ticks: { callback: (v) => v + '%' } }, y: { grid: { display: false } } }
+        }
+    });
+}
+</script>
+</body>
+</html>
