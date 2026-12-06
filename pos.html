@@ -29,9 +29,9 @@
     <div class="flex items-center gap-3">
       <span class="bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded-md text-sm">OCHA POS</span>
       <div class="flex bg-slate-800 p-1 rounded-lg text-xs sm:text-sm" id="orderTypeTabs">
-        <button data-type="Dine-in" class="type-btn px-3 py-1 rounded-md bg-emerald-500 text-slate-950 font-semibold">Dine-in</button>
-        <button data-type="Takeaway" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Takeaway</button>
-        <button data-type="Delivery" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Delivery</button>
+        <button type="button" data-type="Dine-in" class="type-btn px-3 py-1 rounded-md bg-emerald-500 text-slate-950 font-semibold">Dine-in</button>
+        <button type="button" data-type="Takeaway" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Takeaway</button>
+        <button type="button" data-type="Delivery" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Delivery</button>
       </div>
       <select id="tableSelect" class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
         <option value="Table T-01">Table T-01</option>
@@ -45,11 +45,11 @@
 
     <div class="flex items-center gap-2">
       <input id="searchInput" type="text" placeholder="မီနူး ရှာရန်..." class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-3 py-1.5 w-40 sm:w-52 focus:outline-none focus:border-emerald-400" />
-      <button onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-3 py-1.5 rounded-lg">
+      <button type="button" onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-3 py-1.5 rounded-lg">
         ⚙️ Supabase
       </button>
-      <a href="admin.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg">
-        Admin →
+      <a href="pos-admin.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg">
+        POS Admin →
       </a>
     </div>
   </header>
@@ -59,13 +59,8 @@
 
     <!-- Left: Menu Categories & Item Grid -->
     <section class="flex-1 flex flex-col p-3 sm:p-4 overflow-hidden">
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3" id="categoryTabs">
-        <!-- Categories injected by JS -->
-      </div>
-
-      <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4">
-        <!-- Menu cards injected by JS -->
-      </div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3" id="categoryTabs"></div>
+      <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4"></div>
     </section>
 
     <!-- Right: Order / Cart Panel -->
@@ -75,32 +70,36 @@
           <div class="text-xs text-slate-500" id="activeContextLabel">Dine-in · Table T-01</div>
           <div class="font-bold text-base text-slate-800" id="billNoLabel">Order #NEW</div>
         </div>
-        <button onclick="clearCart()" class="text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 px-2.5 py-1.5 rounded-md font-medium">
+        <button type="button" onclick="clearCart()" class="text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 px-2.5 py-1.5 rounded-md font-medium">
           ရှင်းလင်းရန်
         </button>
       </div>
 
-      <!-- Cart Items -->
       <div id="cartList" class="flex-1 overflow-y-auto p-3 space-y-2">
         <div class="text-center text-slate-400 text-sm py-12">ဘယ်ဘက်မှ အစားအသောက်ကို နှိပ်၍ မှာယူပါ</div>
       </div>
 
-      <!-- Totals & Checkout -->
-      <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
-        <div class="flex items-center justify-between text-sm">
-          <span class="text-slate-600">Discount (Ks)</span>
-          <input id="discountInput" type="number" min="0" value="0" oninput="renderCart()" class="w-28 text-right bg-white border border-slate-300 rounded px-2 py-1 text-sm" />
-        </div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
         <div class="flex items-center justify-between text-sm">
           <span class="text-slate-600">Subtotal</span>
-          <span id="subtotalText" class="font-medium">0 Ks</span>
+          <span id="subtotalText" class="font-medium">0 ฿</span>
+        </div>
+        <div class="flex items-center justify-between text-sm gap-2">
+          <span class="text-slate-600">Promotion</span>
+          <select id="promoSelect" onchange="renderCart()" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs max-w-[190px]">
+            <option value="">No Promotion</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600">Discount (฿)</span>
+          <span id="discountText" class="font-semibold text-rose-600">-0 ฿</span>
         </div>
         <div class="flex items-center justify-between text-lg font-bold text-slate-900 border-t border-slate-200 pt-2">
           <span>စုစုပေါင်း (Total)</span>
-          <span id="totalText" class="text-emerald-600">0 Ks</span>
+          <span id="totalText" class="text-emerald-600">0 ฿</span>
         </div>
 
-        <button onclick="openPaymentModal()" id="chargeBtn" disabled class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-base shadow transition">
+        <button type="button" onclick="openPaymentModal()" id="chargeBtn" disabled class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-base shadow transition">
           ငွေရှင်းမည် (PAY / BILL)
         </button>
       </div>
@@ -112,12 +111,12 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
         <h3 class="font-bold text-lg">ငွေပေးချေမှု (Payment)</h3>
-        <button onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <button type="button" onclick="closePaymentModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center">
         <span class="text-sm text-emerald-900 font-medium">ကျသင့်ငွေ</span>
-        <span id="modalTotalText" class="text-xl font-extrabold text-emerald-700">0 Ks</span>
+        <span id="modalTotalText" class="text-xl font-extrabold text-emerald-700">0 ฿</span>
       </div>
 
       <div>
@@ -134,15 +133,15 @@
         <input id="receivedInput" type="number" oninput="calcChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-base font-semibold" />
         <div class="flex justify-between text-sm pt-1">
           <span class="text-slate-600">ပြန်အမ်းငွေ (Change):</span>
-          <span id="changeText" class="font-bold text-slate-900">0 Ks</span>
+          <span id="changeText" class="font-bold text-slate-900">0 ฿</span>
         </div>
       </div>
 
       <div id="statusMsg" class="text-xs text-center text-rose-600 min-h-[16px]"></div>
 
       <div class="flex gap-2 pt-2">
-        <button onclick="closePaymentModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm">မလုပ်တော့ပါ</button>
-        <button onclick="submitOrder()" id="confirmPayBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
+        <button type="button" onclick="closePaymentModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm">မလုပ်တော့ပါ</button>
+        <button type="button" onclick="submitOrder()" id="confirmPayBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
           အတည်ပြု ငွေရှင်းမည်
         </button>
       </div>
@@ -154,7 +153,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
         <h3 class="font-bold text-lg">Supabase ချိတ်ဆက်ရန်</h3>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
       </div>
       <div class="space-y-3 text-sm">
         <div>
@@ -167,40 +166,37 @@
         </div>
       </div>
       <div class="flex gap-2 pt-2">
-        <button onclick="closeSettingsModal()" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold">ပိတ်မည်</button>
-        <button onclick="saveSupabaseConfig()" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">သိမ်းဆည်းမည်</button>
+        <button type="button" onclick="closeSettingsModal()" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-semibold">ပိတ်မည်</button>
+        <button type="button" onclick="saveSupabaseConfig()" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">သိမ်းဆည်းမည်</button>
       </div>
     </div>
   </div>
 
   <script>
-    const FALLBACK_MENU = [
-      { id: '1', name: 'ကြက်ဆီထမင်း', category: 'Rice', price: 3500, cost: 1400, emoji: '🍗' },
-      { id: '2', name: 'ထမင်းကြော်', category: 'Rice', price: 3000, cost: 1100, emoji: '🍚' },
-      { id: '3', name: 'တုံယမ်းဟင်းချို', category: 'Noodles & Soup', price: 6000, cost: 2400, emoji: '🍲' },
-      { id: '4', name: 'ရှမ်းခေါက်ဆွဲ', category: 'Noodles & Soup', price: 3500, cost: 1300, emoji: '🍜' },
-      { id: '5', name: 'ကော်ဖီအေး', category: 'Drinks', price: 2500, cost: 800, emoji: '🧋' },
-      { id: '6', name: 'သံပရာရည်', category: 'Drinks', price: 1500, cost: 400, emoji: '🍋' }
-    ];
+    const DEFAULT_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
+    const DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
 
     let supabaseClient = null;
-    let menuItems = [...FALLBACK_MENU];
+    let menuItems = [];
+    let categoriesList = [];
+    let promotionsList = [];
     let selectedCategory = 'All';
     let orderType = 'Dine-in';
     let paymentMethod = 'Cash';
     let cart = [];
 
     function initSupabase() {
-      const url = localStorage.getItem('sb_url') || 'https://mumxnxblzptzvmmqehfj.supabase.co';
-      const key = localStorage.getItem('sb_key') || '';
+      const url = localStorage.getItem('sb_url') || DEFAULT_URL;
+      const key = localStorage.getItem('sb_key') || DEFAULT_KEY;
       document.getElementById('sbUrlInput').value = url;
       document.getElementById('sbKeyInput').value = key;
       if (url && key && window.supabase) {
         supabaseClient = window.supabase.createClient(url, key);
-        loadMenuFromSupabase();
+        loadCatalogFromSupabase();
       } else {
         renderCategories();
         renderMenu();
+        renderPromotions();
       }
     }
 
@@ -213,25 +209,29 @@
       initSupabase();
     }
 
-    async function loadMenuFromSupabase() {
+    async function loadCatalogFromSupabase() {
       if (!supabaseClient) return;
-      const { data, error } = await supabaseClient
-        .from('menu_items')
-        .select('*')
-        .eq('is_available', true)
-        .order('created_at', { ascending: true });
-      if (!error && data && data.length > 0) {
-        menuItems = data;
-      }
+      const [mRes, cRes, pRes] = await Promise.all([
+        supabaseClient.from('menu_items').select('*').eq('is_available', true).order('created_at', { ascending: true }),
+        supabaseClient.from('categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
+        supabaseClient.from('promotions').select('*').eq('is_active', true).order('created_at', { ascending: false })
+      ]);
+      menuItems = mRes.data || [];
+      categoriesList = cRes.data || [];
+      promotionsList = pRes.data || [];
       renderCategories();
       renderMenu();
+      renderPromotions();
+      renderCart();
     }
 
     function renderCategories() {
-      const cats = ['All', ...new Set(menuItems.map(i => i.category))];
-      const container = document.getElementById('categoryTabs');
-      container.innerHTML = cats.map(c => `
-        <button onclick="selectCategory('${c}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+      const fromDb = categoriesList.map(c => c.name);
+      const fromItems = menuItems.map(i => i.category);
+      const cats = ['All', ...new Set([...fromDb, ...fromItems].filter(Boolean))];
+      if (!cats.includes(selectedCategory)) selectedCategory = 'All';
+      document.getElementById('categoryTabs').innerHTML = cats.map(c => `
+        <button type="button" onclick="selectCategory('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
           selectedCategory === c ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
         }">${c}</button>
       `).join('');
@@ -252,16 +252,30 @@
       });
 
       const grid = document.getElementById('menuGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-12">မီနူး မရှိသေးပါ။ POS Admin မှ ထည့်သွင်းပါ။</div>`;
+        return;
+      }
       grid.innerHTML = filtered.map(item => `
-        <button onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl p-3 text-left shadow-sm flex flex-col justify-between transition active:scale-95">
+        <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl p-3 text-left shadow-sm flex flex-col justify-between transition active:scale-95">
           <div>
             <div class="text-2xl mb-1.5">${item.emoji || '🍽️'}</div>
             <div class="font-bold text-sm text-slate-800 leading-snug">${item.name}</div>
             <div class="text-xs text-slate-400 mt-0.5">${item.category}</div>
           </div>
-          <div class="mt-3 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} Ks</div>
+          <div class="mt-3 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} ฿</div>
         </button>
       `).join('');
+    }
+
+    function renderPromotions() {
+      const sel = document.getElementById('promoSelect');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">No Promotion</option>` + promotionsList.map(p => {
+        const tag = p.discount_type === 'percent' ? `${p.discount_value}%` : `${Number(p.discount_value).toLocaleString()} ฿`;
+        return `<option value="${p.id}">${p.name} (${tag})</option>`;
+      }).join('');
+      if (prev && promotionsList.some(p => String(p.id) === String(prev))) sel.value = prev;
     }
 
     function addToCart(id) {
@@ -288,16 +302,25 @@
 
     function clearCart() {
       cart = [];
-      document.getElementById('discountInput').value = 0;
+      document.getElementById('promoSelect').value = '';
       renderCart();
     }
 
     function getTotals() {
       const subtotal = cart.reduce((sum, i) => sum + Number(i.price) * i.qty, 0);
       const totalCost = cart.reduce((sum, i) => sum + Number(i.cost || 0) * i.qty, 0);
-      const discount = Math.max(0, Number(document.getElementById('discountInput').value) || 0);
+      const promoId = document.getElementById('promoSelect').value;
+      const promo = promotionsList.find(p => String(p.id) === String(promoId));
+
+      let discount = 0;
+      if (promo && subtotal >= Number(promo.min_order_amount || 0)) {
+        discount = promo.discount_type === 'percent'
+          ? Math.round((subtotal * Number(promo.discount_value || 0)) / 100)
+          : Math.round(Number(promo.discount_value || 0));
+      }
+      discount = Math.min(subtotal, Math.max(0, discount));
       const total = Math.max(0, subtotal - discount);
-      return { subtotal, totalCost, discount, total };
+      return { subtotal, totalCost, discount, total, promo };
     }
 
     function renderCart() {
@@ -313,30 +336,31 @@
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div class="font-semibold text-sm text-slate-800">${c.name}</div>
-              <div class="font-bold text-sm text-slate-900">${(c.price * c.qty).toLocaleString()} Ks</div>
+              <div class="font-bold text-sm text-slate-900">${(c.price * c.qty).toLocaleString()} ฿</div>
             </div>
-            <input type="text" value="${c.note || ''}" onchange="updateNote(${idx}, this.value)" placeholder="မှတ်ချက် (ဥပမာ - အစပ်လျှော့)..." class="w-full text-xs bg-white border border-slate-200 rounded px-2 py-1 focus:outline-none" />
+            <input type="text" value="${c.note || ''}" onchange="updateNote(${idx}, this.value)" placeholder="မှတ်ချက် (ဥပမာ - ไม่เผ็ด)..." class="w-full text-xs bg-white border border-slate-200 rounded px-2 py-1 focus:outline-none" />
             <div class="flex items-center justify-between pt-0.5">
-              <span class="text-xs text-slate-500">${Number(c.price).toLocaleString()} Ks each</span>
+              <span class="text-xs text-slate-500">${Number(c.price).toLocaleString()} ฿ each</span>
               <div class="flex items-center gap-1.5">
-                <button onclick="updateQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-sm">-</button>
+                <button type="button" onclick="updateQty(${idx}, -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-sm">-</button>
                 <span class="text-xs font-bold w-5 text-center">${c.qty}</span>
-                <button onclick="updateQty(${idx}, 1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-sm">+</button>
+                <button type="button" onclick="updateQty(${idx}, 1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-sm">+</button>
               </div>
             </div>
           </div>
         `).join('');
       }
 
-      const { subtotal, total } = getTotals();
-      document.getElementById('subtotalText').textContent = `${subtotal.toLocaleString()} Ks`;
-      document.getElementById('totalText').textContent = `${total.toLocaleString()} Ks`;
+      const { subtotal, discount, total } = getTotals();
+      document.getElementById('subtotalText').textContent = `${subtotal.toLocaleString()} ฿`;
+      document.getElementById('discountText').textContent = `-${discount.toLocaleString()} ฿`;
+      document.getElementById('totalText').textContent = `${total.toLocaleString()} ฿`;
       document.getElementById('chargeBtn').disabled = cart.length === 0;
     }
 
     function openPaymentModal() {
       const { total } = getTotals();
-      document.getElementById('modalTotalText').textContent = `${total.toLocaleString()} Ks`;
+      document.getElementById('modalTotalText').textContent = `${total.toLocaleString()} ฿`;
       document.getElementById('receivedInput').value = total;
       document.getElementById('statusMsg').textContent = '';
       calcChange();
@@ -355,12 +379,12 @@
       const { total } = getTotals();
       const received = Number(document.getElementById('receivedInput').value) || 0;
       const change = Math.max(0, received - total);
-      document.getElementById('changeText').textContent = `${change.toLocaleString()} Ks`;
+      document.getElementById('changeText').textContent = `${change.toLocaleString()} ฿`;
     }
 
     async function submitOrder() {
       if (cart.length === 0) return;
-      const { subtotal, totalCost, discount, total } = getTotals();
+      const { subtotal, totalCost, discount, total, promo } = getTotals();
       const orderNumber = 'ORD-' + Date.now().toString().slice(-6);
       const tableName = orderType === 'Dine-in' ? document.getElementById('tableSelect').value : '-';
 
@@ -374,7 +398,7 @@
         discount,
         total,
         total_cost: totalCost,
-        items: cart
+        items: cart.map(c => ({ ...c, promo_name: promo ? promo.name : null }))
       };
 
       const btn = document.getElementById('confirmPayBtn');
@@ -389,10 +413,6 @@
           btn.textContent = 'အတည်ပြု ငွေရှင်းမည်';
           return;
         }
-      } else {
-        const localOrders = JSON.parse(localStorage.getItem('offline_orders') || '[]');
-        localOrders.unshift({ ...payload, created_at: new Date().toISOString() });
-        localStorage.setItem('offline_orders', JSON.stringify(localOrders));
       }
 
       btn.disabled = false;

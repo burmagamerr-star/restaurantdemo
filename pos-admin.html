@@ -17,7 +17,7 @@
       font-display: swap;
       src: local('A ka 10'), url('https://cdn.jsdelivr.net/gh/saturngod/myanmar-unicode-fonts@master/docs/Aka/Aka10-Light.ttf') format('truetype');
     }
-    body, button, input, select {
+    html, body, button, input, select, textarea, div, span, p, a, h1, h2, h3, h4, label, table, th, td {
       font-family: 'Aka10-Light', 'Inter', 'Noto Sans Myanmar', sans-serif;
     }
   </style>
@@ -64,7 +64,6 @@
 
     <!-- ==================== 1. ITEMS SECTION ==================== -->
     <section id="sec-items" class="sec-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Item Form -->
       <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
         <div class="flex items-center justify-between mb-4">
           <h2 id="itemFormTitle" class="font-bold text-base text-slate-900">Item အသစ်ထည့်ရန်</h2>
@@ -74,7 +73,7 @@
           <input type="hidden" id="item_id" />
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ပစ္စည်းအမည် (Item Name)</label>
-            <input type="text" id="item_name" required placeholder="ဥပမာ - ကြက်ဆီထမင်း" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
+            <input type="text" id="item_name" required placeholder="ဥပမာ - ผัดกะเพราหมูกรอบ" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -90,11 +89,11 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ရောင်းဈေး (Price)</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ရောင်းဈေး (฿)</label>
               <input type="number" step="0.01" min="0" id="item_price" required value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">အရင်းဈေး (Cost)</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">အရင်းဈေး (฿)</label>
               <input type="number" step="0.01" min="0" id="item_cost" required value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
             </div>
           </div>
@@ -110,11 +109,15 @@
         </form>
       </div>
 
-      <!-- Items Table -->
       <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 class="font-bold text-base text-slate-900">မီနူးပစ္စည်းစာရင်း (<span id="itemsCount">0</span>)</h2>
-          <input type="text" id="itemSearch" oninput="renderItemsTable()" placeholder="ပစ္စည်းရှာရန်..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-slate-50 focus:bg-white focus:outline-none" />
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="deleteDemoItems()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+              🧹 Delete Demo Items
+            </button>
+            <input type="text" id="itemSearch" oninput="renderItemsTable()" placeholder="ပစ္စည်းရှာရန်..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-slate-50 focus:bg-white focus:outline-none" />
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -122,8 +125,8 @@
               <tr>
                 <th class="p-3">Item</th>
                 <th class="p-3">Category</th>
-                <th class="p-3 text-right">Price</th>
-                <th class="p-3 text-right">Cost</th>
+                <th class="p-3 text-right">Price (฿)</th>
+                <th class="p-3 text-right">Cost (฿)</th>
                 <th class="p-3 text-center">Status</th>
                 <th class="p-3 text-right">Actions</th>
               </tr>
@@ -201,7 +204,7 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">လျှော့ဈေး အမျိုးအစား</label>
               <select id="promo_type" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
                 <option value="percent">ရာခိုင်နှုန်း (%)</option>
-                <option value="fixed">ငွေပမာဏ (Ks)</option>
+                <option value="fixed">ငွေပမာဏ (฿)</option>
               </select>
             </div>
           </div>
@@ -211,7 +214,7 @@
               <input type="number" step="0.01" min="0" id="promo_value" required value="10" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">အနည်းဆုံး မှာယူငွေ</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">အနည်းဆုံး မှာယူငွေ (฿)</label>
               <input type="number" step="0.01" min="0" id="promo_min" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500" />
             </div>
           </div>
@@ -234,7 +237,7 @@
                 <th class="p-3">Promotion</th>
                 <th class="p-3">Code</th>
                 <th class="p-3 text-right">Discount</th>
-                <th class="p-3 text-right">Min Order</th>
+                <th class="p-3 text-right">Min Order (฿)</th>
                 <th class="p-3 text-center">Status</th>
                 <th class="p-3 text-right">Actions</th>
               </tr>
@@ -274,6 +277,15 @@
   <script>
     const DEFAULT_URL = 'https://mumxnxblzptzvmmqehfj.supabase.co';
     const DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11bXhueGJsenB0enZtbXFlaGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODY4MjIsImV4cCI6MjExMjA2MjgyMn0.p9-qCo7zIbriv71NOA5qeJoR9ovJISvxkhQX2DaG4M0';
+
+    const DEMO_ITEM_NAMES = [
+      'ကြက်ဆီထမင်း',
+      'ထမင်းကြော်',
+      'တုံယမ်းဟင်းချို',
+      'ရှမ်းခေါက်ဆွဲ',
+      'ကော်ဖီအေး',
+      'သံပရာရည်'
+    ];
 
     let db = null;
     let itemsData = [];
@@ -340,7 +352,6 @@
       if (currentVal && names.includes(currentVal)) sel.value = currentVal;
     }
 
-    /* ---------------- ITEMS CRUD ---------------- */
     function resetItemForm() {
       document.getElementById('itemForm').reset();
       document.getElementById('item_id').value = '';
@@ -398,6 +409,24 @@
       loadAll();
     }
 
+    async function deleteDemoItems() {
+      const demos = itemsData.filter(x =>
+        DEMO_ITEM_NAMES.includes(x.name.trim()) ||
+        /demo|sample|test/i.test(x.name)
+      );
+      if (demos.length === 0) {
+        return alert('ဖျက်ရမယ့် Demo Item မတွေ့ပါ။');
+      }
+      const namesPreview = demos.map(d => `• ${d.name}`).join('\n');
+      if (!confirm(`အောက်ပါ Demo Item (${demos.length} ခု) ကို ဖျက်မှာ သေချာပါသလား?\n\n${namesPreview}`)) return;
+
+      const ids = demos.map(d => d.id);
+      const { error } = await db.from('menu_items').delete().in('id', ids);
+      if (error) return alert('Error: ' + error.message);
+      alert(`${demos.length} ခု ဖျက်ပြီးပါပြီ။`);
+      loadAll();
+    }
+
     function renderItemsTable() {
       const q = (document.getElementById('itemSearch').value || '').toLowerCase().trim();
       const list = itemsData.filter(x => !q || x.name.toLowerCase().includes(q) || x.category.toLowerCase().includes(q));
@@ -406,8 +435,8 @@
         <tr>
           <td class="p-3 font-semibold">${row.emoji || '🍽️'} ${row.name}</td>
           <td class="p-3"><span class="bg-slate-100 px-2.5 py-0.5 rounded-full text-xs font-medium">${row.category}</span></td>
-          <td class="p-3 text-right font-bold text-emerald-700">${Number(row.price).toLocaleString()} Ks</td>
-          <td class="p-3 text-right text-slate-500">${Number(row.cost || 0).toLocaleString()} Ks</td>
+          <td class="p-3 text-right font-bold text-emerald-700">${Number(row.price).toLocaleString()} ฿</td>
+          <td class="p-3 text-right text-slate-500">${Number(row.cost || 0).toLocaleString()} ฿</td>
           <td class="p-3 text-center">
             <button type="button" onclick="toggleItemAvail('${row.id}', ${!row.is_available})" class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
               row.is_available ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
@@ -421,7 +450,6 @@
       `).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Item မရှိသေးပါ</td></tr>`;
     }
 
-    /* ---------------- CATEGORIES CRUD ---------------- */
     function resetCatForm() {
       document.getElementById('catForm').reset();
       document.getElementById('cat_id').value = '';
@@ -483,7 +511,6 @@
       `).join('') || `<tr><td colspan="4" class="p-6 text-center text-slate-400">Category မရှိသေးပါ</td></tr>`;
     }
 
-    /* ---------------- PROMOTIONS CRUD ---------------- */
     function resetPromoForm() {
       document.getElementById('promoForm').reset();
       document.getElementById('promo_id').value = '';
@@ -546,13 +573,13 @@
       document.getElementById('promosTableBody').innerHTML = promosData.map(row => {
         const discLabel = row.discount_type === 'percent'
           ? `${Number(row.discount_value)}%`
-          : `${Number(row.discount_value).toLocaleString()} Ks`;
+          : `${Number(row.discount_value).toLocaleString()} ฿`;
         return `
           <tr>
             <td class="p-3 font-semibold">${row.name}</td>
             <td class="p-3"><code class="bg-slate-100 px-2 py-0.5 rounded text-xs">${row.promo_code || '-'}</code></td>
             <td class="p-3 text-right font-bold text-emerald-700">${discLabel}</td>
-            <td class="p-3 text-right text-slate-500">${Number(row.min_order_amount || 0).toLocaleString()} Ks</td>
+            <td class="p-3 text-right text-slate-500">${Number(row.min_order_amount || 0).toLocaleString()} ฿</td>
             <td class="p-3 text-center">
               <button type="button" onclick="togglePromoActive('${row.id}', ${!row.is_active})" class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
                 row.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
