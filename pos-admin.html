@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Item · Category · Promotion Admin</title>
+  <title>မီနူး · အမျိုးအစား · ပရိုမိုးရှင်း စီမံခန့်ခွဲမှု</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -24,16 +30,38 @@
       --warn-bg: #fffbeb;
       --radius: 14px;
       --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --font-mm: "Noto Sans Myanmar", "Padauk", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
+    html,
+    body,
+    button,
+    input,
+    select,
+    textarea,
+    table,
+    th,
+    td,
+    div,
+    span,
+    p,
+    h1,
+    h2,
+    h3,
+    label,
+    a {
+      font-family: var(--font-mm);
+    }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Top Bar */
@@ -61,18 +89,21 @@
       padding: 4px 10px;
       border-radius: 8px;
       font-size: 13px;
+      line-height: 1.5;
     }
 
     .brand-title {
       font-size: 16px;
       font-weight: 700;
       margin: 0;
+      line-height: 1.55;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 12.5px;
       color: #94a3b8;
-      margin: 0;
+      margin: 2px 0 0;
+      line-height: 1.55;
     }
 
     .brand-sub.connected {
@@ -90,8 +121,9 @@
       border: 1px solid transparent;
       border-radius: 10px;
       padding: 9px 14px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
+      line-height: 1.5;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -129,19 +161,9 @@
     }
     .btn-dark:hover { background: #0f172a; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-      justify-content: center;
-      padding: 12px 16px;
-      font-size: 14px;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-
     .btn-sm {
       padding: 5px 10px;
-      font-size: 12px;
+      font-size: 12.5px;
       border-radius: 7px;
     }
 
@@ -189,6 +211,7 @@
       border-radius: 10px;
       font-size: 14px;
       font-weight: 600;
+      line-height: 1.55;
       color: var(--muted);
       cursor: pointer;
     }
@@ -201,7 +224,7 @@
     /* Grid Layout */
     .grid-2 {
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -227,9 +250,10 @@
     }
 
     .card-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       margin: 0;
+      line-height: 1.55;
     }
 
     .link-btn {
@@ -253,9 +277,10 @@
 
     label {
       display: block;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       margin-bottom: 6px;
+      line-height: 1.6;
       color: #334155;
     }
 
@@ -268,6 +293,7 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 14px;
+      line-height: 1.6;
       color: var(--ink);
       background: #fff;
     }
@@ -283,8 +309,9 @@
       align-items: center;
       gap: 8px;
       margin: 14px 0 18px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
+      line-height: 1.6;
       color: #334155;
     }
 
@@ -302,7 +329,7 @@
     .search-input {
       max-width: 240px;
       padding: 8px 12px !important;
-      font-size: 13px !important;
+      font-size: 13.5px !important;
     }
 
     table {
@@ -317,22 +344,23 @@
       padding: 12px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
+      line-height: 1.65;
     }
 
     th {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--muted);
       background: var(--panel-soft);
     }
 
     .pill {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.5;
       background: #f1f5f9;
       color: #334155;
     }
@@ -346,19 +374,21 @@
     .status-ok {
       background: var(--success-bg);
       color: var(--success);
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.5;
     }
 
     .status-off {
       background: #f1f5f9;
       color: #64748b;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
+      line-height: 1.5;
     }
 
     .price-val {
@@ -393,7 +423,7 @@
     .modal-box {
       background: #fff;
       border-radius: 16px;
-      max-width: 480px;
+      max-width: 500px;
       width: 100%;
       padding: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
@@ -407,9 +437,10 @@
     }
 
     .hint {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 5px;
+      line-height: 1.6;
     }
   </style>
 </head>
@@ -418,16 +449,16 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="brand-left">
-      <span class="brand-badge">rdemo66</span>
+      <span class="brand-badge">စီမံခန့်ခွဲမှု</span>
       <div>
-        <h1 class="brand-title">Item · Category · Promotion Admin</h1>
-        <p id="supabaseStatus" class="brand-sub">Supabase: Connecting...</p>
+        <h1 class="brand-title">မီနူး · အမျိုးအစား · ပရိုမိုးရှင်း စီမံခန့်ခွဲမှု</h1>
+        <p id="supabaseStatus" class="brand-sub">ဒေတာဘေ့စ်သို့ ချိတ်ဆက်နေသည်...</p>
       </div>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="btn btn-ghost" onclick="openConfigModal()">⚙ Supabase Key</button>
-      <a href="pos.html" class="btn btn-green">← POS Screen</a>
-      <a href="finance.html" class="btn btn-amber">Finance Dashboard →</a>
+      <button type="button" class="btn btn-ghost" onclick="openConfigModal()">⚙ ဒေတာဘေ့စ် သော့ချက်</button>
+      <a href="pos.html" class="btn btn-green">← အရောင်းကောင်တာ</a>
+      <a href="finance.html" class="btn btn-amber">ဘဏ္ဍာရေး စာရင်း →</a>
     </div>
   </header>
 
@@ -435,13 +466,13 @@
     <!-- Tabs -->
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="items" onclick="switchTab('items')">
-        🍽 Items (မီနူးပစ္စည်းများ)
+        🍽 မီနူးပစ္စည်းများ
       </button>
       <button type="button" class="tab-btn" data-tab="categories" onclick="switchTab('categories')">
-        📁 Categories &amp; Sub-categories
+        📁 အမျိုးအစား နှင့် အမျိုးအစားခွဲများ
       </button>
       <button type="button" class="tab-btn" data-tab="promotions" onclick="switchTab('promotions')">
-        🏷 Promotions (ပရိုမိုးရှင်းများ)
+        🏷 ပရိုမိုးရှင်းများ
       </button>
     </div>
 
@@ -450,82 +481,82 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h2 id="itemFormTitle" class="card-title">Item အသစ်ထည့်ရန်</h2>
-            <button type="button" class="link-btn" onclick="resetItemForm()">Reset</button>
+            <h2 id="itemFormTitle" class="card-title">မီနူးပစ္စည်း အသစ်ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetItemForm()">ပြန်စရန်</button>
           </div>
           <form id="itemForm" onsubmit="handleItemSubmit(event)">
             <input type="hidden" id="itemEditId" />
 
             <div class="form-group">
-              <label for="itemName">ပစ္စည်းအမည် (Item Name)</label>
+              <label for="itemName">ပစ္စည်းအမည်</label>
               <input type="text" id="itemName" placeholder="ဥပမာ - ကဖောင်ထမင်း (ကြက်)" required />
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="itemMainCategory">Category (အဓိကအမျိုးအစား)</label>
+                <label for="itemMainCategory">အဓိက အမျိုးအစား</label>
                 <select id="itemMainCategory" onchange="onItemMainCategoryChange()">
-                  <option value="">Category ရွေးပါ</option>
+                  <option value="">အမျိုးအစား ရွေးပါ</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="itemEmoji">Emoji / Icon</label>
+                <label for="itemEmoji">အိုင်ကွန် / အီမိုဂျီ</label>
                 <input type="text" id="itemEmoji" placeholder="🍽" maxlength="8" />
               </div>
             </div>
 
             <div class="form-group" id="itemSubCategoryGroup" style="display: none;">
-              <label for="itemSubCategory">Sub-category (အမျိုးအစားခွဲ)</label>
+              <label for="itemSubCategory">အမျိုးအစားခွဲ</label>
               <select id="itemSubCategory">
-                <option value="">Sub-category ရွေးပါ (မရွေးလည်း ရပါသည်)</option>
+                <option value="">အမျိုးအစားခွဲ ရွေးပါ (မရွေးလည်း ရပါသည်)</option>
               </select>
-              <div class="hint">ဥပမာ- ကဖောင်ထမင်း အောက်မှ ကြက်၊ ဝက်၊ ပင်လယ်စာ</div>
+              <div class="hint">ဥပမာ - ကဖောင်ထမင်း အောက်မှ ကြက်၊ ဝက်၊ ပင်လယ်စာ</div>
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="itemPrice">ရောင်းဈေး (฿)</label>
+                <label for="itemPrice">ရောင်းဈေး (ဘတ်)</label>
                 <input type="number" id="itemPrice" min="0" step="any" value="0" required />
               </div>
               <div class="form-group">
-                <label for="itemCost">အရင်းဈေး (฿)</label>
+                <label for="itemCost">အရင်းဈေး (ဘတ်)</label>
                 <input type="number" id="itemCost" min="0" step="any" value="0" />
               </div>
             </div>
 
             <div class="check-row">
               <input type="checkbox" id="itemAvailable" checked />
-              <label for="itemAvailable" style="margin:0;">POS တွင် ရောင်းချရန် ဖွင့်ထားမည် (Available)</label>
+              <label for="itemAvailable" style="margin:0;">အရောင်းကောင်တာတွင် ရောင်းချရန် ဖွင့်ထားမည်</label>
             </div>
 
             <button type="submit" id="itemSubmitBtn" class="btn btn-green" style="width:100%; justify-content:center; padding:12px;">
-              သိမ်းဆည်းမည် (Save Item)
+              သိမ်းဆည်းမည်
             </button>
           </form>
         </div>
 
         <div class="card">
           <div class="card-header table-toolbar">
-            <h2 id="itemsCountTitle" class="card-title">မီနူးပစ္စည်းစာရင်း (0)</h2>
+            <h2 id="itemsCountTitle" class="card-title">မီနူးပစ္စည်းစာရင်း (၀)</h2>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <input type="text" id="itemSearch" class="search-input" placeholder="ပစ္စည်းရှာရန်..." oninput="renderItemsTable()" />
-              <button type="button" class="btn btn-soft-danger btn-sm" onclick="clearAllItems()">🗑 Clear All</button>
+              <button type="button" class="btn btn-soft-danger btn-sm" onclick="clearAllItems()">🗑 အားလုံးဖျက်မည်</button>
             </div>
           </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Category / Sub-category</th>
-                  <th>Price (฿)</th>
-                  <th>Cost (฿)</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>ပစ္စည်း</th>
+                  <th>အမျိုးအစား / အမျိုးအစားခွဲ</th>
+                  <th>ရောင်းဈေး</th>
+                  <th>အရင်းဈေး</th>
+                  <th>အခြေအနေ</th>
+                  <th>လုပ်ဆောင်ချက်</th>
                 </tr>
               </thead>
               <tbody id="itemsTableBody">
-                <tr><td colspan="6" class="empty-state">Loading items...</td></tr>
+                <tr><td colspan="6" class="empty-state">မီနူးပစ္စည်းများ ရယူနေသည်...</td></tr>
               </tbody>
             </table>
           </div>
@@ -538,58 +569,58 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h2 id="catFormTitle" class="card-title">Category / Sub-category ထည့်ရန်</h2>
-            <button type="button" class="link-btn" onclick="resetCategoryForm()">Reset</button>
+            <h2 id="catFormTitle" class="card-title">အမျိုးအစား / အမျိုးအစားခွဲ ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetCategoryForm()">ပြန်စရန်</button>
           </div>
           <form id="categoryForm" onsubmit="handleCategorySubmit(event)">
             <input type="hidden" id="catEditId" />
 
             <div class="form-group">
-              <label for="catParentSelect">Parent Category (Sub-category ဖြစ်ပါက ရွေးပါ)</label>
+              <label for="catParentSelect">ပင်မ အမျိုးအစား (အမျိုးအစားခွဲ ဖြစ်ပါက ရွေးပါ)</label>
               <select id="catParentSelect">
-                <option value="">— Main Category (Parent မရှိပါ) —</option>
+                <option value="">— ပင်မ အမျိုးအစား (အထက်အမျိုးအစား မရှိပါ) —</option>
               </select>
-              <div class="hint">ဥပမာ- "ကဖောင်ထမင်း" ကို ရွေးပြီး "ကြက်"၊ "ဝက်"၊ "ပင်လယ်စာ" ထည့်နိုင်သည်</div>
+              <div class="hint">ဥပမာ - ကဖောင်ထမင်း ကို ရွေးပြီး ကြက်၊ ဝက်၊ ပင်လယ်စာ ထည့်နိုင်သည်</div>
             </div>
 
             <div class="form-group">
-              <label for="catName">Category / Sub-category အမည်</label>
+              <label for="catName">အမျိုးအစား / အမျိုးအစားခွဲ အမည်</label>
               <input type="text" id="catName" placeholder="ဥပမာ - ကဖောင်ထမင်း သို့မဟုတ် ကြက်" required />
             </div>
 
             <div class="form-group">
-              <label for="catSortOrder">စီစဉ်မှု အစဉ် (Sort Order)</label>
+              <label for="catSortOrder">စီစဉ်မှု အစဉ်</label>
               <input type="number" id="catSortOrder" min="0" step="1" value="1" />
             </div>
 
             <div class="check-row">
               <input type="checkbox" id="catActive" checked />
-              <label for="catActive" style="margin:0;">အသုံးပြုနေသည် (Active)</label>
+              <label for="catActive" style="margin:0;">အသုံးပြုနေသည်</label>
             </div>
 
             <button type="submit" id="catSubmitBtn" class="btn btn-dark">
-              သိမ်းဆည်းမည် (Save Category)
+              သိမ်းဆည်းမည်
             </button>
           </form>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 id="catsCountTitle" class="card-title">Category စာရင်း (0)</h2>
+            <h2 id="catsCountTitle" class="card-title">အမျိုးအစား စာရင်း (၀)</h2>
           </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Category / Sub-category Name</th>
-                  <th>Type</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>အစဉ်</th>
+                  <th>အမျိုးအစား / အမျိုးအစားခွဲ အမည်</th>
+                  <th>အမျိုးအစားပုံစံ</th>
+                  <th>အခြေအနေ</th>
+                  <th>လုပ်ဆောင်ချက်</th>
                 </tr>
               </thead>
               <tbody id="categoriesTableBody">
-                <tr><td colspan="5" class="empty-state">Loading categories...</td></tr>
+                <tr><td colspan="5" class="empty-state">အမျိုးအစားများ ရယူနေသည်...</td></tr>
               </tbody>
             </table>
           </div>
@@ -602,56 +633,56 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h2 id="promoFormTitle" class="card-title">Promotion အသစ်ထည့်ရန်</h2>
-            <button type="button" class="link-btn" onclick="resetPromoForm()">Reset</button>
+            <h2 id="promoFormTitle" class="card-title">ပရိုမိုးရှင်း အသစ်ထည့်ရန်</h2>
+            <button type="button" class="link-btn" onclick="resetPromoForm()">ပြန်စရန်</button>
           </div>
           <form id="promoForm" onsubmit="handlePromoSubmit(event)">
             <input type="hidden" id="promoEditId" />
 
             <div class="form-group">
-              <label for="promoName">Promotion အမည်</label>
-              <input type="text" id="promoName" placeholder="ဥပမာ - နေ့လယ်စာ 10% လျှော့ဈေး" required />
+              <label for="promoName">ပရိုမိုးရှင်း အမည်</label>
+              <input type="text" id="promoName" placeholder="ဥပမာ - နေ့လယ်စာ ၁၀% လျှော့ဈေး" required />
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="promoType">Discount Type</label>
+                <label for="promoType">လျှော့ဈေး ပုံစံ</label>
                 <select id="promoType">
                   <option value="percent">ရာခိုင်နှုန်း (%)</option>
-                  <option value="fixed">ငွေပမာဏ (฿)</option>
+                  <option value="fixed">ငွေပမာဏ (ဘတ်)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="promoValue">လျှော့ဈေးပမာဏ</label>
+                <label for="promoValue">လျှော့ဈေး ပမာဏ</label>
                 <input type="number" id="promoValue" min="0" step="any" value="0" required />
               </div>
             </div>
 
             <div class="check-row">
               <input type="checkbox" id="promoActive" checked />
-              <label for="promoActive" style="margin:0;">Active</label>
+              <label for="promoActive" style="margin:0;">အသုံးပြုနေသည်</label>
             </div>
 
-            <button type="submit" class="btn btn-dark">သိမ်းဆည်းမည် (Save Promotion)</button>
+            <button type="submit" class="btn btn-dark">သိမ်းဆည်းမည်</button>
           </form>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 id="promosCountTitle" class="card-title">Promotion စာရင်း (0)</h2>
+            <h2 id="promosCountTitle" class="card-title">ပရိုမိုးရှင်း စာရင်း (၀)</h2>
           </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Discount</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>အမည်</th>
+                  <th>လျှော့ဈေး</th>
+                  <th>အခြေအနေ</th>
+                  <th>လုပ်ဆောင်ချက်</th>
                 </tr>
               </thead>
               <tbody id="promotionsTableBody">
-                <tr><td colspan="4" class="empty-state">No promotions yet</td></tr>
+                <tr><td colspan="4" class="empty-state">ပရိုမိုးရှင်း မရှိသေးပါ</td></tr>
               </tbody>
             </table>
           </div>
@@ -663,23 +694,27 @@
   <!-- Supabase Config Modal -->
   <div id="configModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="margin-top:0;">Supabase Connection Settings</h3>
+      <h3 style="margin-top:0;">ဒေတာဘေ့စ် ချိတ်ဆက်မှု ဆက်တင်များ</h3>
       <div class="form-group">
-        <label for="sbUrlInput">Supabase Project URL</label>
-        <input type="text" id="sbUrlInput" placeholder="https://xxxx.supabase.co" />
+        <label for="sbUrlInput">ဒေတာဘေ့စ် လိပ်စာ (Project URL)</label>
+        <input type="text" id="sbUrlInput" placeholder="https://mumxnxblzptzvmmqehfj.supabase.co" />
+        <div class="hint">/rest/v1/ မပါဘဲ ပင်မ လိပ်စာကိုသာ ထည့်ပါ</div>
       </div>
       <div class="form-group">
-        <label for="sbKeyInput">Supabase Anon / Public Key</label>
-        <input type="text" id="sbKeyInput" placeholder="eyJhbGciOi..." />
+        <label for="sbKeyInput">အများသုံး သော့ချက် (Publishable Key)</label>
+        <input type="text" id="sbKeyInput" placeholder="sb_publishable_..." />
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" onclick="closeConfigModal()">Cancel</button>
-        <button type="button" class="btn btn-green" onclick="saveSupabaseConfig()">Save &amp; Connect</button>
+        <button type="button" class="btn btn-ghost" onclick="closeConfigModal()">ပယ်ဖျက်မည်</button>
+        <button type="button" class="btn btn-green" onclick="saveSupabaseConfig()">သိမ်းပြီး ချိတ်ဆက်မည်</button>
       </div>
     </div>
   </div>
 
   <script>
+    const DEFAULT_SUPABASE_URL = "https://mumxnxblzptzvmmqehfj.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_m2m1qhB_srlmxuc0XgbISw_Hv1ioKi2";
+
     const STORAGE_URL_KEY = "pos_admin_supabase_url";
     const STORAGE_ANON_KEY = "pos_admin_supabase_anon_key";
 
@@ -688,13 +723,27 @@
       categories: [],
       items: [],
       promotions: [],
-      itemCategoryColumn: "category" // "category" or "category_id"
+      itemCategoryColumn: "category"
     };
 
+    function toMyanmarDigits(numOrStr) {
+      const mmMap = ["၀", "၁", "၂", "၃", "၄", "၅", "၆", "၇", "၈", "၉"];
+      return String(numOrStr ?? "").replace(/\d/g, (d) => mmMap[Number(d)]);
+    }
+
+    function normalizeSupabaseUrl(rawUrl) {
+      return String(rawUrl || "")
+        .trim()
+        .replace(/\/rest\/v1\/?$/i, "")
+        .replace(/\/+$/, "");
+    }
+
     function getSavedConfig() {
+      const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+      const savedKey = localStorage.getItem(STORAGE_ANON_KEY);
       return {
-        url: localStorage.getItem(STORAGE_URL_KEY) || "",
-        key: localStorage.getItem(STORAGE_ANON_KEY) || ""
+        url: normalizeSupabaseUrl(savedUrl || DEFAULT_SUPABASE_URL),
+        key: (savedKey || DEFAULT_SUPABASE_KEY).trim()
       };
     }
 
@@ -710,10 +759,10 @@
     }
 
     async function saveSupabaseConfig() {
-      const url = document.getElementById("sbUrlInput").value.trim();
+      const url = normalizeSupabaseUrl(document.getElementById("sbUrlInput").value);
       const key = document.getElementById("sbKeyInput").value.trim();
       if (!url || !key) {
-        alert("Supabase URL နှင့် Anon Key နှစ်ခုလုံး ထည့်ပေးပါ။");
+        alert("ဒေတာဘေ့စ် လိပ်စာနှင့် သော့ချက် နှစ်ခုလုံး ထည့်ပေးပါ။");
         return;
       }
       localStorage.setItem(STORAGE_URL_KEY, url);
@@ -731,13 +780,13 @@
     async function initSupabase() {
       const { url, key } = getSavedConfig();
       if (!url || !key || !window.supabase) {
-        setConnectionStatus(false, "Supabase: Key မထည့်ရသေးပါ (⚙ Supabase Key နှိပ်ပါ)");
-        renderEmptyTables("Supabase Key ထည့်သွင်းပြီး ချိတ်ဆက်ပါ။");
+        setConnectionStatus(false, "ဒေတာဘေ့စ် သော့ချက် မထည့်ရသေးပါ");
+        renderEmptyTables("ဒေတာဘေ့စ် သော့ချက် ထည့်သွင်းပြီး ချိတ်ဆက်ပါ။");
         return;
       }
 
       sb = window.supabase.createClient(url, key);
-      setConnectionStatus(true, "Supabase: Connected");
+      setConnectionStatus(true, "ဒေတာဘေ့စ် ချိတ်ဆက်ပြီးပါပြီ");
       await loadAllData();
     }
 
@@ -783,7 +832,7 @@
 
       if (error) {
         console.error("Categories load error:", error);
-        alert("Error loading categories: " + error.message);
+        alert("အမျိုးအစားများ ရယူရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -795,12 +844,11 @@
       const select = document.getElementById("catParentSelect");
       const current = select.value;
 
-      // Sub-category ကို parent ပြန်မဖြစ်စေရန် parent_id မရှိသော category များသာ ပြသည်
       const mainCats = state.categories.filter(
         (c) => !c.parent_id && String(c.id) !== String(excludeId)
       );
 
-      select.innerHTML = `<option value="">— Main Category (Parent မရှိပါ) —</option>`;
+      select.innerHTML = `<option value="">— ပင်မ အမျိုးအစား (အထက်အမျိုးအစား မရှိပါ) —</option>`;
       mainCats.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c.id;
@@ -843,7 +891,7 @@
       });
 
       orphanChildren.forEach((o) => {
-        result.push({ ...o, _isSub: true, _parentName: "Unknown Parent" });
+        result.push({ ...o, _isSub: true, _parentName: "ပင်မအမျိုးအစား မရှိပါ" });
       });
 
       return result;
@@ -852,36 +900,37 @@
     function renderCategoriesTable() {
       const tbody = document.getElementById("categoriesTableBody");
       const ordered = getOrderedCategoriesForDisplay();
-      document.getElementById("catsCountTitle").textContent = `Category စာရင်း (${ordered.length})`;
+      document.getElementById("catsCountTitle").textContent =
+        `အမျိုးအစား စာရင်း (${toMyanmarDigits(ordered.length)})`;
 
       if (!ordered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Category မရှိသေးပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">အမျိုးအစား မရှိသေးပါ</td></tr>`;
         return;
       }
 
       tbody.innerHTML = ordered
         .map((c) => {
           const nameHtml = c._isSub
-            ? `<span style="padding-left:18px; color:#334155;">↳ <strong>${escapeHtml(c.name)}</strong> <span style="color:#64748b; font-size:12px;">(${escapeHtml(c._parentName)} အောက်)</span></span>`
+            ? `<span style="padding-left:18px; color:#334155;">↳ <strong>${escapeHtml(c.name)}</strong> <span style="color:#64748b; font-size:12.5px;">(${escapeHtml(c._parentName)} အောက်)</span></span>`
             : `<strong>${escapeHtml(c.name)}</strong>`;
 
           const typeBadge = c._isSub
-            ? `<span class="pill pill-sub">Sub-category</span>`
-            : `<span class="pill">Main Category</span>`;
+            ? `<span class="pill pill-sub">အမျိုးအစားခွဲ</span>`
+            : `<span class="pill">ပင်မ အမျိုးအစား</span>`;
 
           const statusBadge = c.is_active !== false
-            ? `<span class="status-ok">Active</span>`
-            : `<span class="status-off">Inactive</span>`;
+            ? `<span class="status-ok">အသုံးပြုနေသည်</span>`
+            : `<span class="status-off">ပိတ်ထားသည်</span>`;
 
           return `
             <tr>
-              <td>${escapeHtml(c.sort_order ?? 0)}</td>
+              <td>${escapeHtml(toMyanmarDigits(c.sort_order ?? 0))}</td>
               <td>${nameHtml}</td>
               <td>${typeBadge}</td>
               <td>${statusBadge}</td>
               <td>
-                <button type="button" class="btn btn-edit btn-sm" onclick="editCategory('${c.id}')">Edit</button>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deleteCategory('${c.id}')">Delete</button>
+                <button type="button" class="btn btn-edit btn-sm" onclick="editCategory('${c.id}')">ပြင်မည်</button>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deleteCategory('${c.id}')">ဖျက်မည်</button>
               </td>
             </tr>
           `;
@@ -891,8 +940,8 @@
 
     function resetCategoryForm() {
       document.getElementById("catEditId").value = "";
-      document.getElementById("catFormTitle").textContent = "Category / Sub-category ထည့်ရန်";
-      document.getElementById("catSubmitBtn").textContent = "သိမ်းဆည်းမည် (Save Category)";
+      document.getElementById("catFormTitle").textContent = "အမျိုးအစား / အမျိုးအစားခွဲ ထည့်ရန်";
+      document.getElementById("catSubmitBtn").textContent = "သိမ်းဆည်းမည်";
       document.getElementById("catParentSelect").value = "";
       document.getElementById("catName").value = "";
       document.getElementById("catSortOrder").value = "1";
@@ -905,7 +954,7 @@
       if (!cat) return;
       populateParentDropdown(cat.id);
       document.getElementById("catEditId").value = cat.id;
-      document.getElementById("catFormTitle").textContent = "Category ပြင်ဆင်ရန်";
+      document.getElementById("catFormTitle").textContent = "အမျိုးအစား ပြင်ဆင်ရန်";
       document.getElementById("catSubmitBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
       document.getElementById("catParentSelect").value = cat.parent_id || "";
       document.getElementById("catName").value = cat.name || "";
@@ -916,7 +965,7 @@
 
     async function handleCategorySubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("catEditId").value.trim();
       const parentVal = document.getElementById("catParentSelect").value.trim();
@@ -943,7 +992,7 @@
       }
 
       if (error) {
-        alert("Error saving category: " + error.message);
+        alert("အမျိုးအစား သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -954,11 +1003,11 @@
 
     async function deleteCategory(id) {
       if (!sb) return;
-      if (!confirm("ဒီ Category ကို ဖျက်မှာ သေချာပါသလား? (Sub-category ရှိပါကလည်း ဖျက်သွားနိုင်ပါသည်)")) return;
+      if (!confirm("ဒီ အမျိုးအစားကို ဖျက်မှာ သေချာပါသလား။")) return;
 
       const { error } = await sb.from("categories").delete().eq("id", id);
       if (error) {
-        alert("Error deleting category: " + error.message);
+        alert("အမျိုးအစား ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -972,7 +1021,7 @@
       if (error) {
         console.error("Items load error:", error);
         document.getElementById("itemsTableBody").innerHTML =
-          `<tr><td colspan="6" class="empty-state">Items load error: ${escapeHtml(error.message)}</td></tr>`;
+          `<tr><td colspan="6" class="empty-state">မီနူးပစ္စည်းများ ရယူရာတွင် အမှားဖြစ်ပွားသည် - ${escapeHtml(error.message)}</td></tr>`;
         return;
       }
 
@@ -991,7 +1040,7 @@
         .filter((c) => !c.parent_id && c.is_active !== false)
         .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
-      mainSelect.innerHTML = `<option value="">Category ရွေးပါ</option>`;
+      mainSelect.innerHTML = `<option value="">အမျိုးအစား ရွေးပါ</option>`;
       mains.forEach((m) => {
         const opt = document.createElement("option");
         opt.value = m.id;
@@ -1016,7 +1065,7 @@
             .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         : [];
 
-      subSelect.innerHTML = `<option value="">Sub-category ရွေးပါ (မရွေးလည်း ရပါသည်)</option>`;
+      subSelect.innerHTML = `<option value="">အမျိုးအစားခွဲ ရွေးပါ (မရွေးလည်း ရပါသည်)</option>`;
       if (mainId && subs.length > 0) {
         subs.forEach((s) => {
           const opt = document.createElement("option");
@@ -1036,7 +1085,6 @@
       const rawVal = item.category ?? item.category_id ?? "";
       if (!rawVal) return "-";
 
-      // Match by category id first
       const matchedCat = state.categories.find((c) => String(c.id) === String(rawVal));
       if (matchedCat) {
         if (matchedCat.parent_id) {
@@ -1048,7 +1096,6 @@
         return escapeHtml(matchedCat.name);
       }
 
-      // Otherwise treat as text/name stored directly
       return escapeHtml(rawVal);
     }
 
@@ -1064,10 +1111,11 @@
         );
       });
 
-      document.getElementById("itemsCountTitle").textContent = `မီနူးပစ္စည်းစာရင်း (${filtered.length})`;
+      document.getElementById("itemsCountTitle").textContent =
+        `မီနူးပစ္စည်းစာရင်း (${toMyanmarDigits(filtered.length)})`;
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Item မရှိသေးပါ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">မီနူးပစ္စည်း မရှိသေးပါ</td></tr>`;
         return;
       }
 
@@ -1076,19 +1124,22 @@
           const emoji = it.emoji ? `${escapeHtml(it.emoji)} ` : "";
           const available = it.is_available !== false;
           const statusHtml = available
-            ? `<span class="status-ok">Available</span>`
-            : `<span class="status-off">Unavailable</span>`;
+            ? `<span class="status-ok">ရောင်းချနေသည်</span>`
+            : `<span class="status-off">ရပ်နားထားသည်</span>`;
+
+          const priceText = `${toMyanmarDigits(Number(it.price ?? 0).toLocaleString())} ဘတ်`;
+          const costText = `${toMyanmarDigits(Number(it.cost ?? 0).toLocaleString())} ဘတ်`;
 
           return `
             <tr>
               <td>${emoji}<strong>${escapeHtml(it.name)}</strong></td>
               <td><span class="pill">${formatItemCategoryLabel(it)}</span></td>
-              <td class="price-val">${Number(it.price ?? 0).toLocaleString()} ฿</td>
-              <td>${Number(it.cost ?? 0).toLocaleString()} ฿</td>
+              <td class="price-val">${escapeHtml(priceText)}</td>
+              <td>${escapeHtml(costText)}</td>
               <td>${statusHtml}</td>
               <td>
-                <button type="button" class="btn btn-edit btn-sm" onclick="editItem('${it.id}')">Edit</button>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deleteItem('${it.id}')">Delete</button>
+                <button type="button" class="btn btn-edit btn-sm" onclick="editItem('${it.id}')">ပြင်မည်</button>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deleteItem('${it.id}')">ဖျက်မည်</button>
               </td>
             </tr>
           `;
@@ -1098,8 +1149,8 @@
 
     function resetItemForm() {
       document.getElementById("itemEditId").value = "";
-      document.getElementById("itemFormTitle").textContent = "Item အသစ်ထည့်ရန်";
-      document.getElementById("itemSubmitBtn").textContent = "သိမ်းဆည်းမည် (Save Item)";
+      document.getElementById("itemFormTitle").textContent = "မီနူးပစ္စည်း အသစ်ထည့်ရန်";
+      document.getElementById("itemSubmitBtn").textContent = "သိမ်းဆည်းမည်";
       document.getElementById("itemName").value = "";
       document.getElementById("itemMainCategory").value = "";
       onItemMainCategoryChange("");
@@ -1114,7 +1165,7 @@
       if (!it) return;
 
       document.getElementById("itemEditId").value = it.id;
-      document.getElementById("itemFormTitle").textContent = "Item ပြင်ဆင်ရန်";
+      document.getElementById("itemFormTitle").textContent = "မီနူးပစ္စည်း ပြင်ဆင်ရန်";
       document.getElementById("itemSubmitBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
       document.getElementById("itemName").value = it.name || "";
       document.getElementById("itemEmoji").value = it.emoji || "";
@@ -1143,7 +1194,7 @@
 
     async function handleItemSubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("itemEditId").value.trim();
       const name = document.getElementById("itemName").value.trim();
@@ -1154,7 +1205,6 @@
       const cost = Number(document.getElementById("itemCost").value || 0);
       const isAvailable = document.getElementById("itemAvailable").checked;
 
-      // Sub-category ရွေးထားရင် sub-category ကို သုံး၊ မရွေးရင် main category ကို သုံး
       const chosenCatObj = state.categories.find(
         (c) => String(c.id) === String(subId || mainId)
       );
@@ -1178,7 +1228,6 @@
       if (editId) {
         const res = await sb.from("items").update(payload).eq("id", editId);
         error = res.error;
-        // Fallback if emoji column doesn't exist
         if (error && error.message.includes("emoji")) {
           delete payload.emoji;
           error = (await sb.from("items").update(payload).eq("id", editId)).error;
@@ -1193,7 +1242,7 @@
       }
 
       if (error) {
-        alert("Error saving item: " + error.message);
+        alert("မီနူးပစ္စည်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -1203,17 +1252,17 @@
 
     async function deleteItem(id) {
       if (!sb) return;
-      if (!confirm("ဒီ Item ကို ဖျက်မှာ သေချာပါသလား?")) return;
+      if (!confirm("ဒီ မီနူးပစ္စည်းကို ဖျက်မှာ သေချာပါသလား။")) return;
       const { error } = await sb.from("items").delete().eq("id", id);
-      if (error) return alert("Error deleting item: " + error.message);
+      if (error) return alert("မီနူးပစ္စည်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadItems();
     }
 
     async function clearAllItems() {
       if (!sb) return;
-      if (!confirm("Item အားလုံးကို ဖျက်မှာ သေချာပါသလား?")) return;
+      if (!confirm("မီနူးပစ္စည်း အားလုံးကို ဖျက်မှာ သေချာပါသလား။")) return;
       const { error } = await sb.from("items").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-      if (error) return alert("Error clearing items: " + error.message);
+      if (error) return alert("မီနူးပစ္စည်းများ ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadItems();
     }
 
@@ -1231,20 +1280,21 @@
 
     function renderPromotionsTable() {
       const tbody = document.getElementById("promotionsTableBody");
-      document.getElementById("promosCountTitle").textContent = `Promotion စာရင်း (${state.promotions.length})`;
+      document.getElementById("promosCountTitle").textContent =
+        `ပရိုမိုးရှင်း စာရင်း (${toMyanmarDigits(state.promotions.length)})`;
 
       if (!state.promotions.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No promotions yet</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">ပရိုမိုးရှင်း မရှိသေးပါ</td></tr>`;
         return;
       }
 
       tbody.innerHTML = state.promotions
         .map((p) => {
-          const suffix = p.discount_type === "fixed" ? " ฿" : "%";
-          const val = p.discount_value ?? p.value ?? 0;
+          const suffix = p.discount_type === "fixed" ? " ဘတ်" : "%";
+          const val = toMyanmarDigits(p.discount_value ?? p.value ?? 0);
           const status = p.is_active !== false
-            ? `<span class="status-ok">Active</span>`
-            : `<span class="status-off">Inactive</span>`;
+            ? `<span class="status-ok">အသုံးပြုနေသည်</span>`
+            : `<span class="status-off">ပိတ်ထားသည်</span>`;
 
           return `
             <tr>
@@ -1252,7 +1302,7 @@
               <td>${escapeHtml(val)}${suffix}</td>
               <td>${status}</td>
               <td>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deletePromo('${p.id}')">Delete</button>
+                <button type="button" class="btn btn-delete btn-sm" onclick="deletePromo('${p.id}')">ဖျက်မည်</button>
               </td>
             </tr>
           `;
@@ -1270,7 +1320,7 @@
 
     async function handlePromoSubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("Supabase ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const payload = {
         name: document.getElementById("promoName").value.trim(),
@@ -1280,7 +1330,7 @@
       };
 
       const { error } = await sb.from("promotions").insert([payload]);
-      if (error) return alert("Error saving promotion: " + error.message);
+      if (error) return alert("ပရိုမိုးရှင်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
 
       resetPromoForm();
       await loadPromotions();
@@ -1289,7 +1339,7 @@
     async function deletePromo(id) {
       if (!sb) return;
       const { error } = await sb.from("promotions").delete().eq("id", id);
-      if (error) return alert("Error deleting promotion: " + error.message);
+      if (error) return alert("ပရိုမိုးရှင်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadPromotions();
     }
 
