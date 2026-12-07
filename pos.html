@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ocha POS — Restaurant Order System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,60 +20,82 @@
     html, body, button, input, select, textarea, div, span, p, a, h1, h2, h3, h4, label {
       font-family: 'Aka10-Light', 'Inter', 'Noto Sans Myanmar', sans-serif;
     }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Mobile / tablet: cart becomes a bottom sheet */
+    @media (max-width: 1023px) {
+      #cartPanel {
+        transform: translateY(calc(100% - 60px - env(safe-area-inset-bottom, 0px)));
+        transition: transform .25s ease;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      #cartPanel.open { transform: translateY(0); }
+      #cartPanel #cartList { max-height: 38dvh; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="bg-slate-100 text-slate-800 h-[100dvh] max-w-full flex flex-col overflow-hidden">
 
   <!-- Top Navigation Bar -->
-  <header class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
-    <div class="flex items-center gap-3">
-      <span class="bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded-md text-sm">OCHA POS</span>
-      <div class="flex bg-slate-800 p-1 rounded-lg text-xs sm:text-sm" id="orderTypeTabs">
-        <button type="button" data-type="Dine-in" class="type-btn px-3 py-1 rounded-md bg-emerald-500 text-slate-950 font-semibold">Dine-in</button>
-        <button type="button" data-type="Takeaway" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Takeaway</button>
-        <button type="button" data-type="Delivery" class="type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white">Delivery</button>
-      </div>
-      <select id="tableSelect" class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
-        <option value="Table T-01">Table T-01</option>
-        <option value="Table T-02">Table T-02</option>
-        <option value="Table T-03">Table T-03</option>
-        <option value="Table T-04">Table T-04</option>
-        <option value="Table T-05">Table T-05</option>
-        <option value="Table T-06">Table T-06</option>
-      </select>
+  <header class="bg-slate-900 text-white px-3 sm:px-4 py-2 flex flex-wrap items-center gap-2 shadow">
+    <span class="order-1 lg:order-none bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded-md text-sm whitespace-nowrap shrink-0">OCHA POS</span>
+
+    <div class="order-6 lg:order-none flex-1 lg:flex-none flex bg-slate-800 p-1 rounded-lg text-xs sm:text-sm min-w-0" id="orderTypeTabs">
+      <button type="button" data-type="Dine-in" class="type-btn flex-1 lg:flex-none px-2 sm:px-3 py-1 rounded-md whitespace-nowrap bg-emerald-500 text-slate-950 font-semibold">Dine-in</button>
+      <button type="button" data-type="Takeaway" class="type-btn flex-1 lg:flex-none px-2 sm:px-3 py-1 rounded-md whitespace-nowrap text-slate-300 hover:text-white">Takeaway</button>
+      <button type="button" data-type="Delivery" class="type-btn flex-1 lg:flex-none px-2 sm:px-3 py-1 rounded-md whitespace-nowrap text-slate-300 hover:text-white">Delivery</button>
     </div>
 
-    <div class="flex items-center gap-2">
-      <input id="searchInput" type="text" placeholder="မီနူး ရှာရန်..." class="bg-slate-800 border border-slate-700 text-sm rounded-lg px-3 py-1.5 w-40 sm:w-52 focus:outline-none focus:border-emerald-400" />
-      <button type="button" onclick="openSettingsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-3 py-1.5 rounded-lg">
-        ⚙️ Supabase
-      </button>
-      <a href="pos-admin.html" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg">
-        POS Admin →
-      </a>
-    </div>
+    <select id="tableSelect" class="order-7 lg:order-none shrink-0 bg-slate-800 border border-slate-700 text-sm rounded-lg px-2 py-1.5 text-white focus:outline-none">
+      <option value="Table T-01">Table T-01</option>
+      <option value="Table T-02">Table T-02</option>
+      <option value="Table T-03">Table T-03</option>
+      <option value="Table T-04">Table T-04</option>
+      <option value="Table T-05">Table T-05</option>
+      <option value="Table T-06">Table T-06</option>
+    </select>
+
+    <input id="searchInput" type="text" placeholder="မီနူး ရှာရန်..." class="order-2 lg:order-none flex-1 min-w-0 lg:flex-none lg:ml-auto lg:w-52 bg-slate-800 border border-slate-700 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-400" />
+    <button type="button" onclick="openSettingsModal()" title="Supabase" aria-label="Supabase" class="order-3 lg:order-none shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-lg whitespace-nowrap">
+      ⚙️<span class="hidden sm:inline"> Supabase</span>
+    </button>
+    <a href="pos-admin.html" class="order-4 lg:order-none shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-lg whitespace-nowrap">
+      <span class="sm:hidden">Admin</span><span class="hidden sm:inline">POS Admin</span> →
+    </a>
+    <div class="order-5 basis-full h-0 lg:hidden"></div>
   </header>
 
   <!-- Main Split Content -->
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- Left: Menu Categories & Item Grid -->
-    <section class="flex-1 flex flex-col p-3 sm:p-4 overflow-hidden">
+    <section class="flex-1 min-h-0 min-w-0 flex flex-col p-3 sm:p-4 overflow-hidden">
       <div class="flex items-start gap-2 mb-1">
-        <div id="categoryTabs" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto pb-2"></div>
+        <div id="categoryTabs" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
         <div id="viewToggle" class="flex shrink-0 gap-0.5 p-0.5 bg-white border border-slate-200 rounded-lg">
           <button type="button" data-view="grid" onclick="setMenuView('grid')" title="Grid" aria-label="Grid view" class="w-8 h-8 grid place-items-center rounded-md transition"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
           <button type="button" data-view="list" onclick="setMenuView('list')" title="List" aria-label="List view" class="w-8 h-8 grid place-items-center rounded-md transition"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
         </div>
       </div>
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-2 hidden" id="subTabs"></div>
-      <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4"></div>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-2 hidden" id="subTabs"></div>
+      <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-24 lg:pb-4"></div>
     </section>
 
     <!-- Right: Order / Cart Panel -->
-    <aside class="w-full lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shadow-lg">
-      <div class="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+    <div id="cartBackdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+    <aside id="cartPanel" class="fixed inset-x-0 bottom-0 z-40 max-h-[88dvh] rounded-t-2xl lg:rounded-none lg:static lg:z-auto lg:max-h-none lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col shadow-[0_-4px_20px_rgba(0,0,0,.15)] lg:shadow-lg">
+      <!-- Mobile summary bar (tap to expand) -->
+      <button type="button" id="cartBar" onclick="toggleCart()" class="lg:hidden shrink-0 h-[60px] px-4 flex items-center justify-between gap-3 bg-slate-900 text-white rounded-t-2xl">
+        <span class="flex items-center gap-2 text-sm font-semibold">🛒 <span id="cartCountText">0 items</span></span>
+        <span class="flex items-center gap-2">
+          <span id="cartBarTotal" class="font-extrabold text-emerald-400">0 ฿</span>
+          <svg id="cartChevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><path d="M6 15l6-6 6 6"/></svg>
+        </span>
+      </button>
+      <div class="p-3 lg:p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
         <div>
           <div class="text-xs text-slate-500" id="activeContextLabel">Dine-in · Table T-01</div>
           <div class="font-bold text-base text-slate-800" id="billNoLabel">Order #NEW</div>
@@ -81,11 +103,11 @@
         <button type="button" onclick="confirmClearCart()" class="text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 px-2.5 py-1.5 rounded-md font-medium inline-flex items-center gap-1" title="အားလုံး ရှင်းလင်းရန်"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg> ရှင်းလင်းရန်</button>
       </div>
 
-      <div id="cartList" class="flex-1 overflow-y-auto p-3 space-y-2">
-        <div class="text-center text-slate-400 text-sm py-12">ဘယ်ဘက်မှ အစားအသောက်ကို နှိပ်၍ မှာယူပါ</div>
+      <div id="cartList" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+        <div class="text-center text-slate-400 text-sm py-6 lg:py-12">အစားအသောက်ကို နှိပ်၍ မှာယူပါ</div>
       </div>
 
-      <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
+      <div class="p-3 sm:p-4 border-t border-slate-200 bg-slate-50 space-y-2 lg:space-y-2.5 shrink-0">
         <div class="flex items-center justify-between text-sm">
           <span class="text-slate-600">Subtotal</span>
           <span id="subtotalText" class="font-medium">0 ฿</span>
@@ -314,8 +336,8 @@
 
     let menuView = localStorage.getItem('pos_menu_view') === 'list' ? 'list' : 'grid';
     const VIEW_CLASSES = {
-      grid: 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4',
-      list: 'flex flex-col gap-2 overflow-y-auto pr-1 pb-4'
+      grid: 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-24 lg:pb-4 content-start',
+      list: 'flex flex-col gap-2 overflow-y-auto pr-1 pb-24 lg:pb-4'
     };
 
     function setMenuView(view) {
@@ -335,7 +357,7 @@
       </button>`;
 
     const menuRow = (item) => `
-      <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl px-3 py-2.5 text-left shadow-sm flex items-center gap-3 transition active:scale-[.99]">
+      <button type="button" onclick="addToCart('${item.id}')" class="shrink-0 bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl px-3 py-2.5 text-left shadow-sm flex items-center gap-3 transition active:scale-[.99]">
         <div class="w-10 h-10 grid place-items-center shrink-0 rounded-lg bg-slate-50 text-2xl">${escText(item.emoji || '🍽️')}</div>
         <div class="flex-1 min-w-0">
           <div class="font-bold text-sm text-slate-800 truncate">${escText(item.name)}</div>
@@ -469,7 +491,7 @@
 
       const list = document.getElementById('cartList');
       if (cart.length === 0) {
-        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-12">ဘယ်ဘက်မှ အစားအသောက်ကို နှိပ်၍ မှာယူပါ</div>`;
+        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-6 lg:py-12">အစားအသောက်ကို နှိပ်၍ မှာယူပါ</div>`;
       } else {
         list.innerHTML = cart.map((c, idx) => `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
@@ -501,6 +523,18 @@
       document.getElementById('discountText').textContent = `-${discount.toLocaleString()} ฿`;
       document.getElementById('totalText').textContent = `${total.toLocaleString()} ฿`;
       document.getElementById('chargeBtn').disabled = cart.length === 0;
+
+      const count = cart.reduce((n, i) => n + i.qty, 0);
+      document.getElementById('cartCountText').textContent = count === 1 ? '1 item' : `${count} items`;
+      document.getElementById('cartBarTotal').textContent = `${total.toLocaleString()} ฿`;
+    }
+
+    function toggleCart(force) {
+      const panel = document.getElementById('cartPanel');
+      const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      document.getElementById('cartBackdrop').classList.toggle('hidden', !open);
+      document.getElementById('cartChevron').style.transform = open ? 'rotate(180deg)' : '';
     }
 
     function openPaymentModal() {
@@ -564,6 +598,7 @@
       btn.textContent = 'အတည်ပြု ငွေရှင်းမည်';
       closePaymentModal();
       clearCart();
+      toggleCart(false);
       Swal.fire({ icon: 'success', title: 'ငွေရှင်းပြီးပါပြီ', text: `Bill No: ${orderNumber}`, confirmButtonColor: '#0f766e', confirmButtonText: 'အိုကေ' });
     }
 
@@ -583,9 +618,9 @@
       btn.addEventListener('click', () => {
         orderType = btn.dataset.type;
         document.querySelectorAll('.type-btn').forEach(b => {
-          b.className = 'type-btn px-3 py-1 rounded-md text-slate-300 hover:text-white';
+          b.className = 'type-btn flex-1 lg:flex-none px-2 sm:px-3 py-1 rounded-md whitespace-nowrap text-slate-300 hover:text-white';
         });
-        btn.className = 'type-btn px-3 py-1 rounded-md bg-emerald-500 text-slate-950 font-semibold';
+        btn.className = 'type-btn flex-1 lg:flex-none px-2 sm:px-3 py-1 rounded-md whitespace-nowrap bg-emerald-500 text-slate-950 font-semibold';
         document.getElementById('tableSelect').classList.toggle('hidden', orderType !== 'Dine-in');
         renderCart();
       });
