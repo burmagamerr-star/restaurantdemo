@@ -60,7 +60,13 @@
 
     <!-- Left: Menu Categories & Item Grid -->
     <section class="flex-1 flex flex-col p-3 sm:p-4 overflow-hidden">
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-1" id="categoryTabs"></div>
+      <div class="flex items-start gap-2 mb-1">
+        <div id="categoryTabs" class="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto pb-2"></div>
+        <div id="viewToggle" class="flex shrink-0 gap-0.5 p-0.5 bg-white border border-slate-200 rounded-lg">
+          <button type="button" data-view="grid" onclick="setMenuView('grid')" title="Grid" aria-label="Grid view" class="w-8 h-8 grid place-items-center rounded-md transition"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          <button type="button" data-view="list" onclick="setMenuView('list')" title="List" aria-label="List view" class="w-8 h-8 grid place-items-center rounded-md transition"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+        </div>
+      </div>
       <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-2 hidden" id="subTabs"></div>
       <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4"></div>
     </section>
@@ -306,6 +312,39 @@
       renderMenu();
     }
 
+    let menuView = localStorage.getItem('pos_menu_view') === 'list' ? 'list' : 'grid';
+    const VIEW_CLASSES = {
+      grid: 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4',
+      list: 'flex flex-col gap-2 overflow-y-auto pr-1 pb-4'
+    };
+
+    function setMenuView(view) {
+      menuView = view;
+      localStorage.setItem('pos_menu_view', view);
+      renderMenu();
+    }
+
+    const menuCard = (item) => `
+      <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl p-3 text-left shadow-sm flex flex-col justify-between transition active:scale-95">
+        <div>
+          <div class="text-2xl mb-1.5">${escText(item.emoji || '🍽️')}</div>
+          <div class="font-bold text-sm text-slate-800 leading-snug">${escText(item.name)}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${escText(item.category || '')}</div>
+        </div>
+        <div class="mt-3 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} ฿</div>
+      </button>`;
+
+    const menuRow = (item) => `
+      <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl px-3 py-2.5 text-left shadow-sm flex items-center gap-3 transition active:scale-[.99]">
+        <div class="w-10 h-10 grid place-items-center shrink-0 rounded-lg bg-slate-50 text-2xl">${escText(item.emoji || '🍽️')}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-sm text-slate-800 truncate">${escText(item.name)}</div>
+          <div class="text-xs text-slate-400 truncate">${escText(item.category || '')}</div>
+        </div>
+        <div class="shrink-0 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} ฿</div>
+        <span class="w-8 h-8 grid place-items-center shrink-0 rounded-lg bg-emerald-50 text-emerald-600 font-bold">+</span>
+      </button>`;
+
     function renderMenu() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const filtered = menuItems.filter(item => {
@@ -314,21 +353,21 @@
         return matchCat && matchSearch;
       });
 
+      document.querySelectorAll('#viewToggle button').forEach(btn => {
+        const active = btn.dataset.view === menuView;
+        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+
       const grid = document.getElementById('menuGrid');
+      grid.className = VIEW_CLASSES[menuView];
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-12">မီနူး မရှိသေးပါ။ POS Admin မှ ထည့်သွင်းပါ။</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(item => `
-        <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl p-3 text-left shadow-sm flex flex-col justify-between transition active:scale-95">
-          <div>
-            <div class="text-2xl mb-1.5">${escText(item.emoji || '🍽️')}</div>
-            <div class="font-bold text-sm text-slate-800 leading-snug">${escText(item.name)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${escText(item.category || '')}</div>
-          </div>
-          <div class="mt-3 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} ฿</div>
-        </button>
-      `).join('');
+      grid.innerHTML = filtered.map(menuView === 'list' ? menuRow : menuCard).join('');
     }
 
     function renderPromotions() {
