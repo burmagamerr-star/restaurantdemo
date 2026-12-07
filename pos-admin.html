@@ -501,6 +501,11 @@
     .vd label { display: block; margin: 12px 4px 0; text-align: left; font-size: 13px; color: #475569; }
     .vd .swal2-input { width: 100%; margin: 6px 0 0; box-sizing: border-box; }
     .vd-hint { padding: 6px 12px; border-radius: 99px; background: #f1f5f9; color: #475569; font-size: 13px; }
+
+    /* ---- Category kind switch ---- */
+    .kind-switch { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px; background: #f1f5f9; border-radius: 12px; }
+    .kind-switch button { flex: 1; padding: 9px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+    .kind-switch button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 </head>
@@ -634,17 +639,22 @@
           <form id="categoryForm" onsubmit="handleCategorySubmit(event)">
             <input type="hidden" id="catEditId" />
 
-            <div class="form-group">
-              <label for="catParentSelect">ပင်မ အမျိုးအစား (အမျိုးအစားခွဲ ဖြစ်ပါက ရွေးပါ)</label>
+            <div class="kind-switch" id="catKindSwitch">
+              <button type="button" data-kind="main" class="on" onclick="setCategoryKind('main')">ပင်မ အမျိုးအစား</button>
+              <button type="button" data-kind="sub" onclick="setCategoryKind('sub')">အမျိုးအစားခွဲ</button>
+            </div>
+
+            <div class="form-group" id="catParentGroup" style="display:none;">
+              <label for="catParentSelect">ဘယ်ပင်မ အမျိုးအစားအောက်မှာ ထည့်မလဲ</label>
               <select id="catParentSelect">
-                <option value="">— ပင်မ အမျိုးအစား (အထက်အမျိုးအစား မရှိပါ) —</option>
+                <option value="">— ပင်မ အမျိုးအစား ရွေးပါ —</option>
               </select>
               <div class="hint">ဥပမာ - ကဖောင်ထမင်း ကို ရွေးပြီး ကြက်၊ ဝက်၊ ပင်လယ်စာ ထည့်နိုင်သည်</div>
             </div>
 
             <div class="form-group">
               <label for="catName">အမျိုးအစား / အမျိုးအစားခွဲ အမည်</label>
-              <input type="text" id="catName" placeholder="ဥပမာ - ကဖောင်ထမင်း သို့မဟုတ် ကြက်" required />
+              <input type="text" id="catName" placeholder="ဥပမာ - ကဖောင်ထမင်း" required />
             </div>
 
             <div class="form-group">
@@ -666,6 +676,7 @@
         <div class="card">
           <div class="card-header">
             <h2 id="catsCountTitle" class="card-title">အမျိုးအစား စာရင်း (၀)</h2>
+            <button type="button" class="btn btn-green btn-sm" onclick="startNewCategory('main')">＋ ပင်မ အမျိုးအစား အသစ်</button>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -789,6 +800,7 @@
     const svg = (paths) =>
       `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     const ICON_EDIT = svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
+    const ICON_PLUS = svg('<path d="M12 5v14M5 12h14"/>');
     const ICON_TRASH = svg('<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>');
 
     function notify(message) {
@@ -935,7 +947,7 @@
         (c) => !c.parent_id && String(c.id) !== String(excludeId)
       );
 
-      select.innerHTML = `<option value="">— ပင်မ အမျိုးအစား (အထက်အမျိုးအစား မရှိပါ) —</option>`;
+      select.innerHTML = `<option value="">— ပင်မ အမျိုးအစား ရွေးပါ —</option>`;
       mainCats.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c.id;
@@ -1016,6 +1028,7 @@
               <td>${typeBadge}</td>
               <td>${statusBadge}</td>
               <td>
+                ${c._isSub ? "" : `<button type="button" class="icon-btn edit" title="အမျိုးအစားခွဲ ထည့်ရန်" aria-label="အမျိုးအစားခွဲ ထည့်ရန်" onclick="startNewCategory('sub', '${c.id}')">${ICON_PLUS}</button>`}
                 <button type="button" class="icon-btn edit" title="ပြင်မည်" aria-label="ပြင်မည်" onclick="editCategory('${c.id}')">${ICON_EDIT}</button>
                 <button type="button" class="icon-btn delete" title="ဖျက်မည်" aria-label="ဖျက်မည်" onclick="deleteCategory('${c.id}')">${ICON_TRASH}</button>
               </td>
@@ -1023,6 +1036,29 @@
           `;
         })
         .join("");
+    }
+
+    let catKind = "main";
+
+    function setCategoryKind(kind) {
+      catKind = kind;
+      document.querySelectorAll("#catKindSwitch button").forEach((b) => b.classList.toggle("on", b.dataset.kind === kind));
+      document.getElementById("catParentGroup").style.display = kind === "sub" ? "" : "none";
+      if (kind === "main") document.getElementById("catParentSelect").value = "";
+      if (!document.getElementById("catEditId").value) {
+        document.getElementById("catFormTitle").textContent =
+          kind === "main" ? "ပင်မ အမျိုးအစား အသစ်ထည့်ရန်" : "အမျိုးအစားခွဲ အသစ်ထည့်ရန်";
+      }
+    }
+
+    function startNewCategory(kind, parentId = "") {
+      switchTab("categories");
+      resetCategoryForm();
+      setCategoryKind(kind);
+      if (parentId) document.getElementById("catParentSelect").value = parentId;
+      const name = document.getElementById("catName");
+      name.scrollIntoView({ behavior: "smooth", block: "center" });
+      name.focus();
     }
 
     function resetCategoryForm() {
@@ -1034,6 +1070,7 @@
       document.getElementById("catSortOrder").value = "1";
       document.getElementById("catActive").checked = true;
       populateParentDropdown(null);
+      setCategoryKind("main");
     }
 
     function editCategory(id) {
@@ -1047,6 +1084,7 @@
       document.getElementById("catName").value = cat.name || "";
       document.getElementById("catSortOrder").value = cat.sort_order ?? 1;
       document.getElementById("catActive").checked = cat.is_active !== false;
+      setCategoryKind(cat.parent_id ? "sub" : "main");
       switchTab("categories");
     }
 
@@ -1055,12 +1093,13 @@
       if (!sb) return notify("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("catEditId").value.trim();
-      const parentVal = document.getElementById("catParentSelect").value.trim();
+      const parentVal = catKind === "sub" ? document.getElementById("catParentSelect").value.trim() : "";
       const name = document.getElementById("catName").value.trim();
       const sortOrder = Number(document.getElementById("catSortOrder").value || 0);
       const isActive = document.getElementById("catActive").checked;
 
       if (!name) return;
+      if (catKind === "sub" && !parentVal) return notify("အမျိုးအစားခွဲ အတွက် ပင်မ အမျိုးအစား အရင်ရွေးပါ။");
 
       const payload = {
         name,
@@ -1086,7 +1125,7 @@
       resetCategoryForm();
       await loadCategories();
       populateItemMainCategoryDropdown();
-      toast("ဖျက်ပြီးပါပြီ");
+      toast("သိမ်းဆည်းပြီးပါပြီ");
     }
 
     async function deleteCategory(id) {
@@ -1101,6 +1140,7 @@
 
       await loadCategories();
       populateItemMainCategoryDropdown();
+      toast("ဖျက်ပြီးပါပြီ");
     }
 
     /* ---------------- ITEMS (WITH MAIN + SUB-CATEGORY) ---------------- */
