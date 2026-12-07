@@ -477,13 +477,32 @@
     .group .row input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
     .group .row input[type=checkbox]:checked { background: var(--primary); }
     .group .row input[type=checkbox]:checked::after { transform: translateX(18px); }
-    .minus { flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-weight: 700; line-height: 1; cursor: pointer; }
-    .price-name { flex: 1; font-size: 14px; }
-    .group .row .price-input { flex: none; width: 110px; }
-    .group .row.add-row input:first-child { text-align: left; }
-    .group .row .price-new { flex: none; width: 90px; }
     .thumb { width: 30px; height: 30px; margin-right: 8px; border-radius: 8px; object-fit: cover; vertical-align: middle; }
+
+    /* ---- Icon buttons ---- */
+    .icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; transition: background .15s, color .15s; }
+    .icon-btn:hover { background: #f1f5f9; color: var(--primary); }
+    .icon-btn.delete { color: #e11d48; }
+    .icon-btn.delete:hover { background: #fff1f2; color: #be123c; }
+
+    /* ---- Variants ---- */
+    .section-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .section-head .count { min-width: 24px; padding: 1px 8px; border-radius: 99px; background: #ccfbf1; color: #0f766e; font-size: 12px; text-align: center; }
+    .variant-list { display: grid; gap: 10px; padding: 12px 12px 0; }
+    .variant-list:empty { display: none; }
+    .variant-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-soft); }
+    .variant-dot { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #ccfbf1; color: #0f766e; font-weight: 700; }
+    .variant-info { flex: 1; min-width: 0; }
+    .variant-info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .variant-info span { color: var(--muted); font-size: 13px; }
+    .variant-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); margin: 12px; padding: 12px; border: 2px dashed #94a3b8; border-radius: 12px; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; }
+    .variant-add:hover { border-color: var(--primary); background: #f0fdfa; }
+    .swal-soft { border-radius: 18px; font-family: var(--font-mm); }
+    .vd label { display: block; margin: 12px 4px 0; text-align: left; font-size: 13px; color: #475569; }
+    .vd .swal2-input { width: 100%; margin: 6px 0 0; box-sizing: border-box; }
+    .vd-hint { padding: 6px 12px; border-radius: 99px; background: #f1f5f9; color: #475569; font-size: 13px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 </head>
 <body>
 
@@ -548,14 +567,15 @@
             </div>
 
             <div class="group">
-              <div id="priceRows"></div>
-              <div class="row add-row">
-                <input type="text" id="newPriceName" placeholder="ဈေးအမည်" />
-                <input type="number" id="newPriceValue" class="price-new" placeholder="ဈေး" min="0" step="any" />
-                <button type="button" class="btn btn-green btn-sm" onclick="addPriceRow()">ADD</button>
-              </div>
+              <div class="row"><label for="itemPrice">ပုံမှန်ဈေး (ဘတ်)</label><input type="number" id="itemPrice" min="0" step="any" placeholder="0" /></div>
             </div>
-            <div class="hint" style="margin:-4px 4px 14px;">အရွယ်အစား / အမျိုးအစားအလိုက် ဈေးများစွာ သတ်မှတ်နိုင်သည်</div>
+
+            <div class="group">
+              <div class="section-head"><span>Variant</span><span class="count" id="variantCount">0</span></div>
+              <div class="variant-list" id="variantList"></div>
+              <button type="button" class="variant-add" onclick="openVariantDialog()">＋ Variant ထည့်ရန်</button>
+            </div>
+            <div class="hint" style="margin:-4px 4px 14px;">ဥပမာ - Tom Yum Soup ကို ကြက်သား / ပုဇွန် / ပင်လယ်စာ ဟု Variant ခွဲ၍ ဈေးအသီးသီး သတ်မှတ်နိုင်သည်။ Variant ရှိလျှင် ပုံမှန်ဈေး မထည့်လည်း ရသည်။</div>
 
             <div class="group">
               <div class="row"><label for="itemByWeight">အလေးချိန်ဖြင့် ရောင်းမည်</label><span style="flex:1"></span><input type="checkbox" id="itemByWeight" onchange="syncWeightUnit()" /></div>
@@ -758,6 +778,34 @@
     const STORAGE_ANON_KEY = "pos_admin_supabase_anon_key";
 
     let sb = null;
+    /* ---------------- UI helpers (SweetAlert2 + icons) ---------------- */
+    const Popup = Swal.mixin({
+      confirmButtonColor: "#0f766e",
+      cancelButtonColor: "#64748b",
+      customClass: { popup: "swal-soft" }
+    });
+    const Toast = Popup.mixin({ toast: true, position: "top-end", showConfirmButton: false, timer: 1800, timerProgressBar: true });
+
+    const svg = (paths) =>
+      `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const ICON_EDIT = svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>');
+    const ICON_TRASH = svg('<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>');
+
+    function notify(message) {
+      const isError = String(message).includes("အမှား");
+      return Popup.fire({ icon: isError ? "error" : "info", text: message, confirmButtonText: "အိုကေ" });
+    }
+    const toast = (title) => Toast.fire({ icon: "success", title });
+
+    async function confirmDelete(text) {
+      const { isConfirmed } = await Popup.fire({
+        icon: "warning", title: "ဖျက်မှာ သေချာပါသလား။", text,
+        showCancelButton: true, confirmButtonColor: "#e11d48",
+        confirmButtonText: "ဖျက်မည်", cancelButtonText: "မဖျက်တော့ပါ", reverseButtons: true
+      });
+      return isConfirmed;
+    }
+
     let state = {
       categories: [],
       items: [],
@@ -801,7 +849,7 @@
       const url = normalizeSupabaseUrl(document.getElementById("sbUrlInput").value);
       const key = document.getElementById("sbKeyInput").value.trim();
       if (!url || !key) {
-        alert("ဒေတာဘေ့စ် လိပ်စာနှင့် သော့ချက် နှစ်ခုလုံး ထည့်ပေးပါ။");
+        notify("ဒေတာဘေ့စ် လိပ်စာနှင့် သော့ချက် နှစ်ခုလုံး ထည့်ပေးပါ။");
         return;
       }
       localStorage.setItem(STORAGE_URL_KEY, url);
@@ -871,7 +919,7 @@
 
       if (error) {
         console.error("Categories load error:", error);
-        alert("အမျိုးအစားများ ရယူရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+        notify("အမျိုးအစားများ ရယူရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -968,8 +1016,8 @@
               <td>${typeBadge}</td>
               <td>${statusBadge}</td>
               <td>
-                <button type="button" class="btn btn-edit btn-sm" onclick="editCategory('${c.id}')">ပြင်မည်</button>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deleteCategory('${c.id}')">ဖျက်မည်</button>
+                <button type="button" class="icon-btn edit" title="ပြင်မည်" aria-label="ပြင်မည်" onclick="editCategory('${c.id}')">${ICON_EDIT}</button>
+                <button type="button" class="icon-btn delete" title="ဖျက်မည်" aria-label="ဖျက်မည်" onclick="deleteCategory('${c.id}')">${ICON_TRASH}</button>
               </td>
             </tr>
           `;
@@ -1004,7 +1052,7 @@
 
     async function handleCategorySubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return notify("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("catEditId").value.trim();
       const parentVal = document.getElementById("catParentSelect").value.trim();
@@ -1031,22 +1079,23 @@
       }
 
       if (error) {
-        alert("အမျိုးအစား သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+        notify("အမျိုးအစား သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
       resetCategoryForm();
       await loadCategories();
       populateItemMainCategoryDropdown();
+      toast("ဖျက်ပြီးပါပြီ");
     }
 
     async function deleteCategory(id) {
       if (!sb) return;
-      if (!confirm("ဒီ အမျိုးအစားကို ဖျက်မှာ သေချာပါသလား။")) return;
+      if (!(await confirmDelete("ဒီ အမျိုးအစားကို ဖျက်ပါမည်။"))) return;
 
       const { error } = await sb.from("categories").delete().eq("id", id);
       if (error) {
-        alert("အမျိုးအစား ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+        notify("အမျိုးအစား ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
         return;
       }
 
@@ -1117,12 +1166,18 @@
 
     /* Create a category / sub-category without leaving the menu form */
     async function quickAddCategory(isSub) {
-      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return notify("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
       const mainSelect = document.getElementById("itemMainCategory");
       const mainId = mainSelect.value;
-      if (isSub && !mainId) return alert("အမျိုးအစားခွဲ ထည့်ရန် အဓိက အမျိုးအစား အရင်ရွေးပါ။");
+      if (isSub && !mainId) return notify("အမျိုးအစားခွဲ ထည့်ရန် အဓိက အမျိုးအစား အရင်ရွေးပါ။");
 
-      const name = (prompt(isSub ? "အမျိုးအစားခွဲ အမည်အသစ်" : "အဓိက အမျိုးအစား အမည်အသစ်") || "").trim();
+      const { value } = await Popup.fire({
+        title: isSub ? "အမျိုးအစားခွဲ အသစ်" : "အမျိုးအစား အသစ်",
+        input: "text", inputPlaceholder: "အမည်",
+        showCancelButton: true, confirmButtonText: "ထည့်မည်", cancelButtonText: "မလုပ်တော့ပါ",
+        inputValidator: (v) => (!v.trim() ? "အမည် ထည့်ပါ" : undefined)
+      });
+      const name = (value || "").trim();
       if (!name) return;
 
       const { data, error } = await sb
@@ -1130,7 +1185,7 @@
         .insert([{ name, parent_id: isSub ? mainId : null, sort_order: 0, is_active: true }])
         .select()
         .single();
-      if (error) return alert("အမျိုးအစား ထည့်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("အမျိုးအစား ထည့်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
 
       await loadCategories();
       populateItemMainCategoryDropdown();
@@ -1189,14 +1244,14 @@
 
           return `
             <tr>
-              <td>${it.image_url ? `<img class="thumb" src="${escapeHtml(it.image_url)}" alt="">` : ""}${emoji}<strong>${escapeHtml(it.name)}</strong></td>
+              <td>${it.image_url ? `<img class="thumb" src="${escapeHtml(it.image_url)}" alt="">` : ""}${emoji}<strong>${escapeHtml(it.name)}</strong>${Array.isArray(it.variants) && it.variants.length ? ` <span class="pill pill-sub">Variant ${it.variants.length}</span>` : ""}</td>
               <td><span class="pill">${formatItemCategoryLabel(it)}</span></td>
               <td class="price-val">${escapeHtml(priceText)}</td>
               <td>${escapeHtml(costText)}</td>
               <td>${statusHtml}</td>
               <td>
-                <button type="button" class="btn btn-edit btn-sm" onclick="editItem('${it.id}')">ပြင်မည်</button>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deleteItem('${it.id}')">ဖျက်မည်</button>
+                <button type="button" class="icon-btn edit" title="ပြင်မည်" aria-label="ပြင်မည်" onclick="editItem('${it.id}')">${ICON_EDIT}</button>
+                <button type="button" class="icon-btn delete" title="ဖျက်မည်" aria-label="ဖျက်မည်" onclick="deleteItem('${it.id}')">${ICON_TRASH}</button>
               </td>
             </tr>
           `;
@@ -1205,42 +1260,64 @@
     }
 
     /* ---------------- ITEM FORM (photo, multiple prices, weight) ---------------- */
-    const DEFAULT_PRICE_NAME = "ပုံမှန်ဈေး";
-    let itemPrices = [{ name: DEFAULT_PRICE_NAME, price: "" }];
+    let itemVariants = [];
     let itemPhoto = "";
 
-    function renderPriceRows() {
-      const box = document.getElementById("priceRows");
-      box.innerHTML = "";
-      itemPrices.forEach((p, i) => {
-        const row = document.createElement("div");
-        row.className = "row";
+    function renderVariants() {
+      const list = document.getElementById("variantList");
+      list.innerHTML = "";
+      document.getElementById("variantCount").textContent = itemVariants.length;
 
-        const del = document.createElement("button");
-        del.type = "button"; del.className = "minus"; del.textContent = "−";
-        del.onclick = () => { if (itemPrices.length > 1) { itemPrices.splice(i, 1); renderPriceRows(); } };
-
-        const name = document.createElement("span");
-        name.className = "price-name"; name.textContent = p.name;
-
-        const input = document.createElement("input");
-        input.type = "number"; input.min = "0"; input.step = "any"; input.className = "price-input";
-        input.placeholder = "ဈေး"; input.value = p.price;
-        input.oninput = () => { p.price = input.value; };
-
-        row.append(del, name, input);
-        box.appendChild(row);
+      itemVariants.forEach((v, i) => {
+        const card = document.createElement("div");
+        card.className = "variant-card";
+        card.innerHTML = `
+          <div class="variant-dot"></div>
+          <div class="variant-info"><strong></strong><span></span></div>
+          <button type="button" class="icon-btn edit" title="ပြင်မည်" aria-label="ပြင်မည်">${ICON_EDIT}</button>
+          <button type="button" class="icon-btn delete" title="ဖျက်မည်" aria-label="ဖျက်မည်">${ICON_TRASH}</button>`;
+        card.querySelector(".variant-dot").textContent = (v.name || "?").trim().charAt(0).toUpperCase();
+        card.querySelector("strong").textContent = v.name;
+        card.querySelector("span").textContent = `${Number(v.price || 0).toLocaleString()} ဘတ်`;
+        card.querySelector(".edit").onclick = () => openVariantDialog(i);
+        card.querySelector(".delete").onclick = async () => {
+          if (!(await confirmDelete(`"${v.name}" Variant ကို ဖယ်ရှားပါမည်။`))) return;
+          itemVariants.splice(i, 1);
+          renderVariants();
+        };
+        list.appendChild(card);
       });
     }
 
-    function addPriceRow() {
-      const nameEl = document.getElementById("newPriceName");
-      const valEl = document.getElementById("newPriceValue");
-      const name = nameEl.value.trim();
-      if (!name) return alert("ဈေးအမည် ထည့်ပါ။");
-      itemPrices.push({ name, price: valEl.value });
-      nameEl.value = ""; valEl.value = "";
-      renderPriceRows();
+    async function openVariantDialog(index = -1) {
+      const cur = index >= 0 ? itemVariants[index] : { name: "", price: "" };
+      const baseName = document.getElementById("itemName").value.trim();
+
+      const { value } = await Popup.fire({
+        title: index >= 0 ? "Variant ပြင်ရန်" : "Variant အသစ်ထည့်ရန်",
+        html: `<div class="vd">
+            ${baseName ? `<div class="vd-hint">${escapeHtml(baseName)}</div>` : ""}
+            <label for="vd-name">Variant အမည်</label>
+            <input id="vd-name" class="swal2-input" placeholder="ဥပမာ - ကြက်သား" value="${escapeHtml(cur.name)}">
+            <label for="vd-price">ဈေး (ဘတ်)</label>
+            <input id="vd-price" type="number" min="0" step="any" class="swal2-input" placeholder="0" value="${escapeHtml(String(cur.price ?? ""))}">
+          </div>`,
+        focusConfirm: false, showCancelButton: true, reverseButtons: true,
+        confirmButtonText: index >= 0 ? "ပြင်မည်" : "ထည့်မည်", cancelButtonText: "မလုပ်တော့ပါ",
+        didOpen: () => document.getElementById("vd-name").focus(),
+        preConfirm: () => {
+          const name = document.getElementById("vd-name").value.trim();
+          const price = document.getElementById("vd-price").value;
+          if (!name) return Popup.showValidationMessage("Variant အမည် ထည့်ပါ"), false;
+          if (price === "" || Number(price) < 0) return Popup.showValidationMessage("ဈေး မှန်မှန်ထည့်ပါ"), false;
+          return { name, price };
+        }
+      });
+      if (!value) return;
+
+      if (index >= 0) itemVariants[index] = value;
+      else itemVariants.push(value);
+      renderVariants();
     }
 
     function syncWeightUnit() {
@@ -1289,8 +1366,9 @@
       document.getElementById("itemAvailable").checked = true;
       document.getElementById("itemByWeight").checked = false;
       syncWeightUnit();
-      itemPrices = [{ name: DEFAULT_PRICE_NAME, price: "" }];
-      renderPriceRows();
+      itemVariants = [];
+      document.getElementById("itemPrice").value = "";
+      renderVariants();
       setItemPhoto("");
     }
 
@@ -1310,10 +1388,10 @@
       syncWeightUnit();
       document.getElementById("itemUnit").value = it.unit || "";
 
-      itemPrices = Array.isArray(it.prices) && it.prices.length
-        ? it.prices.map((p) => ({ name: p.name, price: p.price }))
-        : [{ name: DEFAULT_PRICE_NAME, price: it.price ?? "" }];
-      renderPriceRows();
+      const legacy = Array.isArray(it.prices) ? it.prices.slice(1) : [];
+      itemVariants = (Array.isArray(it.variants) ? it.variants : legacy).map((v) => ({ name: v.name, price: v.price }));
+      document.getElementById("itemPrice").value = it.price ?? "";
+      renderVariants();
       setItemPhoto(it.image_url || "");
 
       const rawCat = it.category ?? it.category_id ?? "";
@@ -1350,7 +1428,7 @@
 
     async function handleItemSubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return notify("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("itemEditId").value.trim();
       const mainId = document.getElementById("itemMainCategory").value;
@@ -1358,45 +1436,48 @@
       const chosen = state.categories.find((c) => String(c.id) === String(subId || mainId));
       const emoji = document.getElementById("itemEmoji").value.trim();
       const byWeight = document.getElementById("itemByWeight").checked;
-      const prices = itemPrices.map((p) => ({ name: p.name, price: Number(p.price || 0) }));
+      const variants = itemVariants.map((v) => ({ name: v.name, price: Number(v.price || 0) }));
+      const basePrice = Number(document.getElementById("itemPrice").value || 0);
 
       const payload = {
         name: document.getElementById("itemName").value.trim(),
         [state.itemCategoryColumn]: chosen ? (state.itemCategoryColumn === "category_id" ? chosen.id : chosen.name) : null,
-        price: prices[0].price,
+        price: basePrice || (variants.length ? Math.min(...variants.map((v) => v.price)) : 0),
         cost: Number(document.getElementById("itemCost").value || 0),
         is_available: document.getElementById("itemAvailable").checked,
         description: document.getElementById("itemDescription").value.trim() || null,
         charge_by_weight: byWeight,
         unit: byWeight ? document.getElementById("itemUnit").value.trim() || null : null,
-        prices,
+        variants: variants.length ? variants : null,
         image_url: itemPhoto || null
       };
       if (emoji) payload.emoji = emoji;
 
       const { error, dropped } = await saveItemRow(payload, editId);
-      if (error) return alert("မီနူးပစ္စည်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("မီနူးပစ္စည်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
 
       if (dropped.length) {
-        alert("သိမ်းပြီးပါပြီ။ ဒါပေမဲ့ database ၏ items table တွင် ဤ column များ မရှိသေးသဖြင့် မသိမ်းဖြစ်ပါ - " + dropped.join(", "));
+        notify("သိမ်းပြီးပါပြီ။ ဒါပေမဲ့ database ၏ items table တွင် ဤ column များ မရှိသေးသဖြင့် မသိမ်းဖြစ်ပါ - " + dropped.join(", "));
       }
       resetItemForm();
       await loadItems();
+      toast("သိမ်းဆည်းပြီးပါပြီ");
     }
 
     async function deleteItem(id) {
       if (!sb) return;
-      if (!confirm("ဒီ မီနူးပစ္စည်းကို ဖျက်မှာ သေချာပါသလား။")) return;
+      if (!(await confirmDelete("ဒီ မီနူးပစ္စည်းကို ဖျက်ပါမည်။"))) return;
       const { error } = await sb.from("items").delete().eq("id", id);
-      if (error) return alert("မီနူးပစ္စည်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("မီနူးပစ္စည်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadItems();
+      toast("ဖျက်ပြီးပါပြီ");
     }
 
     async function clearAllItems() {
       if (!sb) return;
-      if (!confirm("မီနူးပစ္စည်း အားလုံးကို ဖျက်မှာ သေချာပါသလား။")) return;
+      if (!(await confirmDelete("မီနူးပစ္စည်း အားလုံးကို ဖျက်ပါမည်။ ပြန်ယူ၍ မရပါ။"))) return;
       const { error } = await sb.from("items").delete().neq("id", "00000000-0000-0000-0000-000000000000");
-      if (error) return alert("မီနူးပစ္စည်းများ ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("မီနူးပစ္စည်းများ ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadItems();
     }
 
@@ -1436,7 +1517,7 @@
               <td>${escapeHtml(val)}${suffix}</td>
               <td>${status}</td>
               <td>
-                <button type="button" class="btn btn-delete btn-sm" onclick="deletePromo('${p.id}')">ဖျက်မည်</button>
+                <button type="button" class="icon-btn delete" title="ဖျက်မည်" aria-label="ဖျက်မည်" onclick="deletePromo('${p.id}')">${ICON_TRASH}</button>
               </td>
             </tr>
           `;
@@ -1454,7 +1535,7 @@
 
     async function handlePromoSubmit(e) {
       e.preventDefault();
-      if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
+      if (!sb) return notify("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const payload = {
         name: document.getElementById("promoName").value.trim(),
@@ -1464,7 +1545,7 @@
       };
 
       const { error } = await sb.from("promotions").insert([payload]);
-      if (error) return alert("ပရိုမိုးရှင်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("ပရိုမိုးရှင်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
 
       resetPromoForm();
       await loadPromotions();
@@ -1472,12 +1553,14 @@
 
     async function deletePromo(id) {
       if (!sb) return;
+      if (!(await confirmDelete("ဒီ ပရိုမိုးရှင်းကို ဖျက်ပါမည်။"))) return;
       const { error } = await sb.from("promotions").delete().eq("id", id);
-      if (error) return alert("ပရိုမိုးရှင်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
+      if (error) return notify("ပရိုမိုးရှင်း ဖျက်ရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
       await loadPromotions();
+      toast("ဖျက်ပြီးပါပြီ");
     }
 
-    renderPriceRows();
+    renderVariants();
     initSupabase();
   </script>
 </body>
