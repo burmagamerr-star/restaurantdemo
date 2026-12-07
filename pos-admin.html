@@ -461,6 +461,28 @@
     .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
     .label-row label { margin: 0; }
     .label-row .link-btn { font-size: 12px; }
+
+    /* ---- Create-item form (grouped rows) ---- */
+    .photo { display: grid; place-items: center; width: 112px; height: 112px; margin: 0 auto 16px; border-radius: 16px; background: #cbd5e1; color: #475569; font-size: 13px; text-align: center; cursor: pointer; overflow: hidden; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .group { margin-bottom: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .group .row { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+    .group .row:last-child { border-bottom: 0; }
+    .group .row > label { flex: none; margin: 0; color: var(--ink); font-size: 14px; }
+    .group .row input, .group .row select, .group textarea { flex: 1; min-width: 0; padding: 12px 0; border: 0; border-radius: 0; background: transparent; text-align: right; }
+    .group .row.left input { text-align: left; }
+    .group .row input:focus, .group .row select:focus, .group textarea:focus { background: transparent; box-shadow: none; }
+    .group textarea { width: 100%; padding: 12px 14px; text-align: left; resize: vertical; min-height: 90px; }
+    .group .row input[type=checkbox] { flex: none; appearance: none; position: relative; width: 44px; height: 26px; padding: 0; border-radius: 13px; background: #cbd5e1; cursor: pointer; transition: background .15s; }
+    .group .row input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    .group .row input[type=checkbox]:checked { background: var(--primary); }
+    .group .row input[type=checkbox]:checked::after { transform: translateX(18px); }
+    .minus { flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #ef4444; color: #fff; font-weight: 700; line-height: 1; cursor: pointer; }
+    .price-name { flex: 1; font-size: 14px; }
+    .group .row .price-input { flex: none; width: 110px; }
+    .group .row.add-row input:first-child { text-align: left; }
+    .group .row .price-new { flex: none; width: 90px; }
+    .thumb { width: 30px; height: 30px; margin-right: 8px; border-radius: 8px; object-fit: cover; vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -506,57 +528,49 @@
           <form id="itemForm" onsubmit="handleItemSubmit(event)">
             <input type="hidden" id="itemEditId" />
 
-            <div class="form-group">
-              <label for="itemName">ပစ္စည်းအမည်</label>
-              <input type="text" id="itemName" placeholder="ဥပမာ - ကဖောင်ထမင်း (ကြက်)" required />
-            </div>
+            <label class="photo" id="photoTile">
+              <span id="photoText">ပုံထည့်ရန်</span>
+              <input type="file" id="itemPhotoInput" accept="image/*" hidden onchange="onItemPhotoChange(this)" />
+            </label>
 
-            <div class="form-row-2">
-              <div class="form-group">
-                <div class="label-row">
-                  <label for="itemMainCategory">အဓိက အမျိုးအစား</label>
-                  <button type="button" class="link-btn" onclick="quickAddCategory(false)">+ အသစ်</button>
-                </div>
-                <select id="itemMainCategory" onchange="onItemMainCategoryChange()">
-                  <option value="">အမျိုးအစား ရွေးပါ</option>
-                </select>
+            <div class="group">
+              <div class="row left"><input type="text" id="itemName" placeholder="ပစ္စည်းအမည်" required /></div>
+              <div class="row">
+                <label for="itemMainCategory">အမျိုးအစား</label>
+                <select id="itemMainCategory" onchange="onItemMainCategoryChange()"><option value="">ရွေးပါ</option></select>
+                <button type="button" class="link-btn" onclick="quickAddCategory(false)">+ အသစ်</button>
               </div>
-              <div class="form-group">
-                <label for="itemEmoji">အိုင်ကွန် / အီမိုဂျီ</label>
-                <input type="text" id="itemEmoji" placeholder="🍽" maxlength="8" />
-              </div>
-            </div>
-
-            <div class="form-group" id="itemSubCategoryGroup">
-              <div class="label-row">
+              <div class="row" id="itemSubCategoryGroup">
                 <label for="itemSubCategory">အမျိုးအစားခွဲ</label>
+                <select id="itemSubCategory" disabled><option value="">အရင်ဆုံး အမျိုးအစား ရွေးပါ</option></select>
                 <button type="button" class="link-btn" onclick="quickAddCategory(true)">+ အသစ်</button>
               </div>
-              <select id="itemSubCategory" disabled>
-                <option value="">အရင်ဆုံး အဓိက အမျိုးအစား ရွေးပါ</option>
-              </select>
-              <div class="hint">ဥပမာ - ကဖောင်ထမင်း အောက်မှ ကြက်၊ ဝက်၊ ပင်လယ်စာ</div>
             </div>
 
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="itemPrice">ရောင်းဈေး (ဘတ်)</label>
-                <input type="number" id="itemPrice" min="0" step="any" value="0" required />
-              </div>
-              <div class="form-group">
-                <label for="itemCost">အရင်းဈေး (ဘတ်)</label>
-                <input type="number" id="itemCost" min="0" step="any" value="0" />
+            <div class="group">
+              <div id="priceRows"></div>
+              <div class="row add-row">
+                <input type="text" id="newPriceName" placeholder="ဈေးအမည်" />
+                <input type="number" id="newPriceValue" class="price-new" placeholder="ဈေး" min="0" step="any" />
+                <button type="button" class="btn btn-green btn-sm" onclick="addPriceRow()">ADD</button>
               </div>
             </div>
+            <div class="hint" style="margin:-4px 4px 14px;">အရွယ်အစား / အမျိုးအစားအလိုက် ဈေးများစွာ သတ်မှတ်နိုင်သည်</div>
 
-            <div class="check-row">
-              <input type="checkbox" id="itemAvailable" checked />
-              <label for="itemAvailable" style="margin:0;">အရောင်းကောင်တာတွင် ရောင်းချရန် ဖွင့်ထားမည်</label>
+            <div class="group">
+              <div class="row"><label for="itemByWeight">အလေးချိန်ဖြင့် ရောင်းမည်</label><span style="flex:1"></span><input type="checkbox" id="itemByWeight" onchange="syncWeightUnit()" /></div>
+              <div class="row left"><input type="text" id="itemUnit" placeholder="ယူနစ် (ဥပမာ - ကီလို)" disabled /></div>
             </div>
 
-            <button type="submit" id="itemSubmitBtn" class="btn btn-green" style="width:100%; justify-content:center; padding:12px;">
-              သိမ်းဆည်းမည်
-            </button>
+            <div class="group">
+              <div class="row"><label for="itemCost">အရင်းဈေး (ဘတ်)</label><input type="number" id="itemCost" min="0" step="any" value="0" /></div>
+              <div class="row"><label for="itemEmoji">အီမိုဂျီ</label><input type="text" id="itemEmoji" placeholder="🍽" maxlength="8" /></div>
+              <div class="row"><label for="itemAvailable">အရောင်းကောင်တာတွင် ရောင်းမည်</label><span style="flex:1"></span><input type="checkbox" id="itemAvailable" checked /></div>
+            </div>
+
+            <div class="group"><textarea id="itemDescription" placeholder="ဖော်ပြချက်"></textarea></div>
+
+            <button type="submit" id="itemSubmitBtn" class="btn btn-green" style="width:100%; justify-content:center; padding:12px;">သိမ်းဆည်းမည်</button>
           </form>
         </div>
 
@@ -1175,7 +1189,7 @@
 
           return `
             <tr>
-              <td>${emoji}<strong>${escapeHtml(it.name)}</strong></td>
+              <td>${it.image_url ? `<img class="thumb" src="${escapeHtml(it.image_url)}" alt="">` : ""}${emoji}<strong>${escapeHtml(it.name)}</strong></td>
               <td><span class="pill">${formatItemCategoryLabel(it)}</span></td>
               <td class="price-val">${escapeHtml(priceText)}</td>
               <td>${escapeHtml(costText)}</td>
@@ -1190,17 +1204,94 @@
         .join("");
     }
 
+    /* ---------------- ITEM FORM (photo, multiple prices, weight) ---------------- */
+    const DEFAULT_PRICE_NAME = "ပုံမှန်ဈေး";
+    let itemPrices = [{ name: DEFAULT_PRICE_NAME, price: "" }];
+    let itemPhoto = "";
+
+    function renderPriceRows() {
+      const box = document.getElementById("priceRows");
+      box.innerHTML = "";
+      itemPrices.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "minus"; del.textContent = "−";
+        del.onclick = () => { if (itemPrices.length > 1) { itemPrices.splice(i, 1); renderPriceRows(); } };
+
+        const name = document.createElement("span");
+        name.className = "price-name"; name.textContent = p.name;
+
+        const input = document.createElement("input");
+        input.type = "number"; input.min = "0"; input.step = "any"; input.className = "price-input";
+        input.placeholder = "ဈေး"; input.value = p.price;
+        input.oninput = () => { p.price = input.value; };
+
+        row.append(del, name, input);
+        box.appendChild(row);
+      });
+    }
+
+    function addPriceRow() {
+      const nameEl = document.getElementById("newPriceName");
+      const valEl = document.getElementById("newPriceValue");
+      const name = nameEl.value.trim();
+      if (!name) return alert("ဈေးအမည် ထည့်ပါ။");
+      itemPrices.push({ name, price: valEl.value });
+      nameEl.value = ""; valEl.value = "";
+      renderPriceRows();
+    }
+
+    function syncWeightUnit() {
+      const on = document.getElementById("itemByWeight").checked;
+      const unit = document.getElementById("itemUnit");
+      unit.disabled = !on;
+      if (!on) unit.value = "";
+    }
+
+    function setItemPhoto(dataUrl) {
+      itemPhoto = dataUrl || "";
+      const tile = document.getElementById("photoTile");
+      tile.querySelector("img")?.remove();
+      document.getElementById("photoText").style.display = itemPhoto ? "none" : "";
+      if (itemPhoto) { const img = new Image(); img.src = itemPhoto; tile.prepend(img); }
+    }
+
+    function onItemPhotoChange(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          setItemPhoto(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
     function resetItemForm() {
       document.getElementById("itemEditId").value = "";
       document.getElementById("itemFormTitle").textContent = "မီနူးပစ္စည်း အသစ်ထည့်ရန်";
       document.getElementById("itemSubmitBtn").textContent = "သိမ်းဆည်းမည်";
-      document.getElementById("itemName").value = "";
+      ["itemName", "itemEmoji", "itemDescription", "itemUnit"].forEach((id) => { document.getElementById(id).value = ""; });
       document.getElementById("itemMainCategory").value = "";
       onItemMainCategoryChange("");
-      document.getElementById("itemEmoji").value = "";
-      document.getElementById("itemPrice").value = "0";
       document.getElementById("itemCost").value = "0";
       document.getElementById("itemAvailable").checked = true;
+      document.getElementById("itemByWeight").checked = false;
+      syncWeightUnit();
+      itemPrices = [{ name: DEFAULT_PRICE_NAME, price: "" }];
+      renderPriceRows();
+      setItemPhoto("");
     }
 
     function editItem(id) {
@@ -1212,27 +1303,49 @@
       document.getElementById("itemSubmitBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
       document.getElementById("itemName").value = it.name || "";
       document.getElementById("itemEmoji").value = it.emoji || "";
-      document.getElementById("itemPrice").value = it.price ?? 0;
+      document.getElementById("itemDescription").value = it.description || "";
       document.getElementById("itemCost").value = it.cost ?? 0;
       document.getElementById("itemAvailable").checked = it.is_available !== false;
+      document.getElementById("itemByWeight").checked = !!it.charge_by_weight;
+      syncWeightUnit();
+      document.getElementById("itemUnit").value = it.unit || "";
+
+      itemPrices = Array.isArray(it.prices) && it.prices.length
+        ? it.prices.map((p) => ({ name: p.name, price: p.price }))
+        : [{ name: DEFAULT_PRICE_NAME, price: it.price ?? "" }];
+      renderPriceRows();
+      setItemPhoto(it.image_url || "");
 
       const rawCat = it.category ?? it.category_id ?? "";
       const matched = state.categories.find(
         (c) => String(c.id) === String(rawCat) || String(c.name) === String(rawCat)
       );
-
       if (matched && matched.parent_id) {
         document.getElementById("itemMainCategory").value = matched.parent_id;
         onItemMainCategoryChange(matched.id);
-      } else if (matched) {
-        document.getElementById("itemMainCategory").value = matched.id;
-        onItemMainCategoryChange("");
       } else {
-        document.getElementById("itemMainCategory").value = "";
+        document.getElementById("itemMainCategory").value = matched ? matched.id : "";
         onItemMainCategoryChange("");
       }
-
       switchTab("items");
+    }
+
+    /* Saves a row; optional columns missing in the database are dropped and reported. */
+    async function saveItemRow(payload, editId) {
+      const keep = ["name", "price", state.itemCategoryColumn];
+      const dropped = [];
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const query = editId
+          ? sb.from("items").update(payload).eq("id", editId)
+          : sb.from("items").insert([payload]);
+        const { error } = await query;
+        if (!error) return { error: null, dropped };
+        const col = (error.message.match(/'(\w+)' column/) || [])[1];
+        if (!col || !(col in payload) || keep.includes(col)) return { error, dropped };
+        delete payload[col];
+        dropped.push(col);
+      }
+      return { error: new Error("too many retries"), dropped };
     }
 
     async function handleItemSubmit(e) {
@@ -1240,55 +1353,33 @@
       if (!sb) return alert("ဒေတာဘေ့စ်ကို အရင် ချိတ်ဆက်ပါ။");
 
       const editId = document.getElementById("itemEditId").value.trim();
-      const name = document.getElementById("itemName").value.trim();
       const mainId = document.getElementById("itemMainCategory").value;
       const subId = document.getElementById("itemSubCategory").value;
+      const chosen = state.categories.find((c) => String(c.id) === String(subId || mainId));
       const emoji = document.getElementById("itemEmoji").value.trim();
-      const price = Number(document.getElementById("itemPrice").value || 0);
-      const cost = Number(document.getElementById("itemCost").value || 0);
-      const isAvailable = document.getElementById("itemAvailable").checked;
-
-      const chosenCatObj = state.categories.find(
-        (c) => String(c.id) === String(subId || mainId)
-      );
-
-      const categoryValueToSave =
-        state.itemCategoryColumn === "category_id"
-          ? (chosenCatObj ? chosenCatObj.id : null)
-          : (chosenCatObj ? chosenCatObj.name : null);
+      const byWeight = document.getElementById("itemByWeight").checked;
+      const prices = itemPrices.map((p) => ({ name: p.name, price: Number(p.price || 0) }));
 
       const payload = {
-        name,
-        [state.itemCategoryColumn]: categoryValueToSave,
-        price,
-        cost,
-        is_available: isAvailable
+        name: document.getElementById("itemName").value.trim(),
+        [state.itemCategoryColumn]: chosen ? (state.itemCategoryColumn === "category_id" ? chosen.id : chosen.name) : null,
+        price: prices[0].price,
+        cost: Number(document.getElementById("itemCost").value || 0),
+        is_available: document.getElementById("itemAvailable").checked,
+        description: document.getElementById("itemDescription").value.trim() || null,
+        charge_by_weight: byWeight,
+        unit: byWeight ? document.getElementById("itemUnit").value.trim() || null : null,
+        prices,
+        image_url: itemPhoto || null
       };
-
       if (emoji) payload.emoji = emoji;
 
-      let error = null;
-      if (editId) {
-        const res = await sb.from("items").update(payload).eq("id", editId);
-        error = res.error;
-        if (error && error.message.includes("emoji")) {
-          delete payload.emoji;
-          error = (await sb.from("items").update(payload).eq("id", editId)).error;
-        }
-      } else {
-        const res = await sb.from("items").insert([payload]);
-        error = res.error;
-        if (error && error.message.includes("emoji")) {
-          delete payload.emoji;
-          error = (await sb.from("items").insert([payload])).error;
-        }
-      }
+      const { error, dropped } = await saveItemRow(payload, editId);
+      if (error) return alert("မီနူးပစ္စည်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
 
-      if (error) {
-        alert("မီနူးပစ္စည်း သိမ်းဆည်းရာတွင် အမှားဖြစ်ပွားသည် - " + error.message);
-        return;
+      if (dropped.length) {
+        alert("သိမ်းပြီးပါပြီ။ ဒါပေမဲ့ database ၏ items table တွင် ဤ column များ မရှိသေးသဖြင့် မသိမ်းဖြစ်ပါ - " + dropped.join(", "));
       }
-
       resetItemForm();
       await loadItems();
     }
@@ -1386,6 +1477,7 @@
       await loadPromotions();
     }
 
+    renderPriceRows();
     initSupabase();
   </script>
 </body>
