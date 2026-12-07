@@ -60,7 +60,8 @@
 
     <!-- Left: Menu Categories & Item Grid -->
     <section class="flex-1 flex flex-col p-3 sm:p-4 overflow-hidden">
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3" id="categoryTabs"></div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-1" id="categoryTabs"></div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-2 hidden" id="subTabs"></div>
       <div id="menuGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto pr-1 pb-4"></div>
     </section>
 
@@ -192,6 +193,7 @@
       if (url && key && window.supabase) {
         supabaseClient = window.supabase.createClient(url, key);
         loadCatalogFromSupabase();
+        subscribeCatalogChanges();
       } else {
         renderCategories();
         renderMenu();
@@ -208,36 +210,98 @@
       initSupabase();
     }
 
+    /* ---------- Catalog (items written by POS Admin) + live updates ---------- */
+    let selectedSub = '';
+    let catalogChannel = null, reloadTimer = null, pollTimer = null;
+
+    function normalizeItem(item) {
+      const byId = new Map(categoriesList.map(c => [String(c.id), c]));
+      const raw = item.category ?? '';
+      const cat = categoriesList.find(c => c.name === raw) || byId.get(String(item.category_id ?? raw));
+      const parent = cat && cat.parent_id ? byId.get(String(cat.parent_id)) : null;
+      const name = cat ? cat.name : raw;
+      return { ...item, category: name, _main: parent ? parent.name : name, _sub: parent ? name : '' };
+    }
+
     async function loadCatalogFromSupabase() {
       if (!supabaseClient) return;
       const [mRes, cRes, pRes] = await Promise.all([
-        supabaseClient.from('menu_items').select('*').eq('is_available', true).order('created_at', { ascending: true }),
+        supabaseClient.from('items').select('*'),
         supabaseClient.from('categories').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
-        supabaseClient.from('promotions').select('*').eq('is_active', true).order('created_at', { ascending: false })
+        supabaseClient.from('promotions').select('*').eq('is_active', true)
       ]);
-      menuItems = mRes.data || [];
+      if (mRes.error) console.error('Menu load error:', mRes.error.message);
       categoriesList = cRes.data || [];
-      promotionsList = pRes.data || [];
+      promotionsList = (pRes.data || []).sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')));
+      menuItems = (mRes.data || [])
+        .filter(i => i.is_available !== false)
+        .sort((x, y) => String(x.created_at || '').localeCompare(String(y.created_at || '')))
+        .map(normalizeItem);
       renderCategories();
       renderMenu();
       renderPromotions();
       renderCart();
     }
 
+    function scheduleCatalogReload() {
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(async () => {
+        await loadCatalogFromSupabase();
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'မီနူး အပ်ဒိတ်ဖြစ်ပါပြီ', showConfirmButton: false, timer: 1800 });
+      }, 500);
+    }
+
+    function subscribeCatalogChanges() {
+      if (catalogChannel) catalogChannel.unsubscribe();
+      catalogChannel = supabaseClient.channel('catalog-sync');
+      ['items', 'categories', 'promotions'].forEach(table =>
+        catalogChannel.on('postgres_changes', { event: '*', schema: 'public', table }, scheduleCatalogReload));
+      catalogChannel.subscribe(status => {
+        if (status === 'SUBSCRIBED') { clearInterval(pollTimer); pollTimer = null; }
+        else if (['CHANNEL_ERROR', 'TIMED_OUT'].includes(status) && !pollTimer) {
+          pollTimer = setInterval(loadCatalogFromSupabase, 30000); // fallback when realtime is unavailable
+        }
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadCatalogFromSupabase();
+    });
+
     function renderCategories() {
-      const fromDb = categoriesList.map(c => c.name);
-      const fromItems = menuItems.map(i => i.category);
-      const cats = ['All', ...new Set([...fromDb, ...fromItems].filter(Boolean))];
-      if (!cats.includes(selectedCategory)) selectedCategory = 'All';
-      document.getElementById('categoryTabs').innerHTML = cats.map(c => `
-        <button type="button" onclick="selectCategory('${c.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
-          selectedCategory === c ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-200'
-        }">${c}</button>
-      `).join('');
+      const mains = categoriesList.filter(c => !c.parent_id).map(c => c.name);
+      const orphans = menuItems.map(i => i._main).filter(n => n && !mains.includes(n));
+      const cats = ['All', ...new Set([...mains, ...orphans])];
+      if (!cats.includes(selectedCategory)) { selectedCategory = 'All'; selectedSub = ''; }
+
+      const chip = (label, active, onclick, tone) => `
+        <button type="button" onclick="${onclick}" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+          active ? tone : 'bg-white text-slate-700 hover:bg-slate-200'
+        }">${escText(label)}</button>`;
+      const arg = (v) => escText(v.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+
+      document.getElementById('categoryTabs').innerHTML =
+        cats.map(c => chip(c, selectedCategory === c, `selectCategory('${arg(c)}')`, 'bg-slate-900 text-white')).join('');
+
+      const main = categoriesList.find(c => !c.parent_id && c.name === selectedCategory);
+      const subs = main ? categoriesList.filter(c => String(c.parent_id) === String(main.id)).map(c => c.name) : [];
+      const subBox = document.getElementById('subTabs');
+      subBox.classList.toggle('hidden', !subs.length);
+      subBox.innerHTML = subs.length
+        ? [chip('အားလုံး', !selectedSub, "selectSub('')", 'bg-emerald-600 text-white'),
+           ...subs.map(n => chip(n, selectedSub === n, `selectSub('${arg(n)}')`, 'bg-emerald-600 text-white'))].join('')
+        : '';
     }
 
     function selectCategory(cat) {
       selectedCategory = cat;
+      selectedSub = '';
+      renderCategories();
+      renderMenu();
+    }
+
+    function selectSub(name) {
+      selectedSub = name;
       renderCategories();
       renderMenu();
     }
@@ -245,8 +309,8 @@
     function renderMenu() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const filtered = menuItems.filter(item => {
-        const matchCat = selectedCategory === 'All' || item.category === selectedCategory;
-        const matchSearch = !q || item.name.toLowerCase().includes(q);
+        const matchCat = selectedCategory === 'All' || (item._main === selectedCategory && (!selectedSub || item._sub === selectedSub));
+        const matchSearch = !q || String(item.name).toLowerCase().includes(q);
         return matchCat && matchSearch;
       });
 
@@ -258,9 +322,9 @@
       grid.innerHTML = filtered.map(item => `
         <button type="button" onclick="addToCart('${item.id}')" class="bg-white hover:border-emerald-500 border-2 border-transparent rounded-xl p-3 text-left shadow-sm flex flex-col justify-between transition active:scale-95">
           <div>
-            <div class="text-2xl mb-1.5">${item.emoji || '🍽️'}</div>
-            <div class="font-bold text-sm text-slate-800 leading-snug">${item.name}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${item.category}</div>
+            <div class="text-2xl mb-1.5">${escText(item.emoji || '🍽️')}</div>
+            <div class="font-bold text-sm text-slate-800 leading-snug">${escText(item.name)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${escText(item.category || '')}</div>
           </div>
           <div class="mt-3 font-extrabold text-emerald-600 text-sm">${Number(item.price).toLocaleString()} ฿</div>
         </button>
@@ -284,7 +348,7 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...item, qty: 1, note: '' });
+        cart.push({ id: item.id, name: item.name, price: item.price, cost: item.cost, emoji: item.emoji, category: item.category, qty: 1, note: '' });
       }
       renderCart();
     }
